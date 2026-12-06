@@ -328,6 +328,7 @@ set(ACCOFINDER_LOGIC_SOURCES
     src/services/notificationserviceimpl.h src/services/notificationserviceimpl.cpp
     src/services/socketioclient.h src/services/socketioclient.cpp
     src/services/fcmservice.h src/services/fcmservice.cpp
+    src/services/githubreleaseclient.h src/services/githubreleaseclient.cpp
     src/services/emailservice.h src/services/emailservice.cpp
     src/repositories/interfaces/IBookingRepository.h
     src/repositories/interfaces/IPropertyRepository.h

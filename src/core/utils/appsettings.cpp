@@ -364,6 +364,35 @@ QString AppSettings::theme() const
     return m_settings.value("app/theme", "System").toString();
 }
 
+void AppSettings::setCurrentVersion(const QString &value)
+{
+    if (m_currentVersion == value)
+        return;
+    m_currentVersion = value;
+    m_settings.setValue("app/version", value);
+}
+QString AppSettings::currentVersion() const
+{
+    if (m_currentVersion.isEmpty())
+        return m_settings.value("app/version", QStringLiteral("v1.0.0")).toString();
+    return m_currentVersion;
+}
+
+void AppSettings::setLastCheckedVersion(const QString &value)
+{
+    if (m_lastCheckedVersion == value)
+        return;
+    m_lastCheckedVersion = value;
+    m_settings.setValue("app/lastCheckedVersion", value);
+}
+QString AppSettings::lastCheckedVersion() const
+{
+    if (m_lastCheckedVersion.isEmpty())
+        return m_settings.value("app/lastCheckedVersion", QString()).toString();
+    return m_lastCheckedVersion;
+}
+
+
 void AppSettings::setLanguage(const QString &value)
 {
     if (language() == value)

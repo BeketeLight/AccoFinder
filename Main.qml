@@ -55,6 +55,10 @@ ApplicationWindow {
         // public home screen.
         // The landing page change schedules the correctly scoped bell refresh.
         root.applySessionLanding();
+
+        // Release update check: compare the installed version against the
+        // latest GitHub release and prompt when a newer build is published.
+        GithubReleaseClient.checkForUpdate();
     }
 
     function isRootLandingPage(url) {
@@ -160,6 +164,14 @@ ApplicationWindow {
     readonly property bool isAgentDashboardHost: currentPage && typeof currentPage.isAgentDashboardHost !== "undefined" && currentPage.isAgentDashboardHost
     readonly property bool agentMenuActive: isAgentDashboard || isAgentDashboardHost
 
+    // --- Release update flow ---
+    // Populated by the GithubReleaseClient context property when the GitHub
+    // latest-release check finds a newer tag than the installed version.
+    // The user is then prompted to download the newer build from GitHub.
+    property string updateVersion: ""
+    property string updateDownloadUrl: ""
+    property bool updatePromptVisible: false
+
     Shortcut {
         sequences: ["Back", "Esc"]
         context: Qt.ApplicationShortcut
@@ -225,6 +237,26 @@ ApplicationWindow {
         onTriggered: {
             if (AppSettings.isLoggedIn())
                 root.scheduleNotificationBellRefresh()
+        }
+    }
+
+    // Release update flow: react to the GitHub latest-release check performed
+    // at startup. When the latest release is newer than the installed version,
+    // surface it through the update prompt dialog.
+    Connections {
+        target: GithubReleaseClient
+        function onUpdateAvailable(latestVersion, downloadUrl) {
+            var latest = String(latestVersion || "").replace(/^v/, "")
+            var current = String(AppSettings.currentVersion() || "").replace(/^v/, "")
+            if (latest.length > 0 && latest !== current) {
+                root.updateVersion = String(latestVersion || "")
+                root.updateDownloadUrl = downloadUrl || ""
+                root.updatePromptVisible = true
+                AppSettings.setLastCheckedVersion(String(latestVersion || ""))
+            }
+        }
+        function onCheckFailed(error) {
+            console.log("Update check failed:", error)
         }
     }
 
@@ -578,5 +610,81 @@ ApplicationWindow {
 
     AgentDrawer {
         id: agentDrawer
+    }
+
+    // Release update prompt: shown when the GitHub latest release is newer
+    // than the installed version. "Download" opens the release asset; installing
+    // the APK is then the user's action (same source as the GitHub release).
+    Dialog {
+        id: updateDialog
+        visible: root.updatePromptVisible
+        title: qsTr("Update available")
+        modal: true
+        // Centre against the window overlay rather than the (possibly
+        // scrolled, much taller) page item, so the dialog cannot drift off
+        // centre or off-screen on a phone.
+        parent: Overlay.overlay
+        width: Math.min(340, Overlay.overlay ? Overlay.overlay.width - 40 : 340)
+        x: Overlay.overlay ? Math.round((Overlay.overlay.width - width) / 2) : 0
+        y: Overlay.overlay ? Math.round((Overlay.overlay.height - height) / 2) : 0
+        padding: 18
+
+        contentItem: ColumnLayout {
+            spacing: 12
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Version %1 is available. Please download the latest version to get the newest features.")
+                      .arg(root.updateVersion)
+                color: "#334155"
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Your installed version is %1.").arg(AppSettings.currentVersion())
+                color: "#64748B"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("A new release was published on GitHub.")
+                color: "#64748B"
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        // Buttons live at the bottom of the dialog content, mirroring the
+        // centred dialog pattern used by the revenue-settings dialog.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            spacing: 10
+
+            Button {
+                id: updateLaterButton
+                Layout.fillWidth: true
+                Layout.preferredHeight: 42
+                text: qsTr("Later")
+                onClicked: {
+                    // Remember this version as handled so the prompt does not
+                    // bounce back immediately on the next launch.
+                    AppSettings.setLastCheckedVersion(root.updateVersion)
+                    root.updatePromptVisible = false
+                }
+            }
+
+            Button {
+                id: updateDownloadButton
+                Layout.fillWidth: true
+                Layout.preferredHeight: 42
+                text: qsTr("Download")
+                onClicked: Qt.openUrlExternally(root.updateDownloadUrl)
+            }
+        }
     }
 }

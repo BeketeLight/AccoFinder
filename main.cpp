@@ -34,6 +34,7 @@
 #include "src/services/cachedimageprovider.h"
 #include "src/services/socketioclient.h"
 #include "src/services/fcmservice.h"
+#include "src/services/githubreleaseclient.h"
 #include "src/services/apiclient.h"
 #include <QQmlContext>
 #include <QTimer>
@@ -184,6 +185,7 @@ int main(int argc, char *argv[])
     SocketIOClient socketIOClient;
     PropertyListModel propertyListModel;
     FcmService fcmService;
+    GithubReleaseClient githubReleaseClient;
 
     // ContextProperty
     engine.rootContext()->setContextProperty("AppSettings", &appSettings);
@@ -216,6 +218,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("SocketIO", &socketIOClient);
     engine.rootContext()->setContextProperty("PropertyListModel", &propertyListModel);
     engine.rootContext()->setContextProperty("FcmService", &fcmService);
+    engine.rootContext()->setContextProperty("GithubReleaseClient", &githubReleaseClient);
     // Realtime notifications: start the Socket.IO stream once signed in, stop it
     // on logout, and refresh the notification model immediately when a
     // "notification" event arrives (instead of waiting for the 30s poll).

@@ -129,6 +129,17 @@ public:
     // =========================
     // APP
     // =========================
+    // Version marker of the build the user is running (git release tag such as
+    // "v1.0.0"). Compared against the latest GitHub release at startup; a
+    // mismatch prompts the user to download the newer build.
+    Q_INVOKABLE void setCurrentVersion(const QString &value);
+    Q_INVOKABLE QString currentVersion() const;
+
+    // Version of the release the user last accepted / checked. Persisted so a
+    // prompt is not re-shown for the same version twice.
+    Q_INVOKABLE void setLastCheckedVersion(const QString &value);
+    Q_INVOKABLE QString lastCheckedVersion() const;
+
     Q_INVOKABLE void setTheme(const QString &value);
     Q_INVOKABLE QString theme() const;
 
@@ -307,6 +318,8 @@ private:
 
     QSettings m_settings;
     QString m_capturedPhotoPath;
+    QString m_currentVersion;
+    QString m_lastCheckedVersion;
 };
 
 #endif // APPSETTINGS_H
