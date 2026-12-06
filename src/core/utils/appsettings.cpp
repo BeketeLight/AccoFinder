@@ -369,12 +369,12 @@ void AppSettings::setCurrentVersion(const QString &value)
     if (m_currentVersion == value)
         return;
     m_currentVersion = value;
-    m_settings.setValue("app/version", value);
+    m_settings.setValue("app/version", value.isEmpty() ? QStringLiteral("1.0.0") : value);
 }
 QString AppSettings::currentVersion() const
 {
     if (m_currentVersion.isEmpty())
-        return m_settings.value("app/version", QStringLiteral("v1.0.0")).toString();
+        return m_settings.value("app/version", QStringLiteral("1.0.0")).toString();
     return m_currentVersion;
 }
 
