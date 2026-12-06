@@ -1137,6 +1137,17 @@ Page {
                     }
 
                     Label {
+                        visible: !root.editMode
+                            && String(root.verificationStatus).toUpperCase() === "REJECTED"
+                            && root.rejectedByName.length > 0
+                        Layout.fillWidth: true
+                        text: qsTr("Rejected by %1").arg(root.rejectedByName)
+                        color: "#7F1D1D"
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+
+                    Label {
                         visible: !root.editMode && root.agentMode && root.bookingFee > 0
                         Layout.fillWidth: true
                         text: qsTr("Platform booking fee: MK %1").arg(Number(root.bookingFee).toLocaleString(Qt.locale(), "f", 0))

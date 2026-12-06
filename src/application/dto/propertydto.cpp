@@ -229,6 +229,10 @@ PropertyDto PropertyDto::fromJson(
     dto.isActive = json["isActive"].toBool(true);
     dto.rooms = json["rooms"].toArray();
 
+    // Also populate rejection tracking fields if present.
+    dto.rejectedById = json["rejectedById"].toString();
+    dto.rejectedByName = json["rejectedByName"].toString();
+
     return dto;
 }
 
@@ -271,6 +275,11 @@ QJsonObject PropertyDto::toJson() const
         json["approvedBy"] = approvedById;
     if (!approvedByName.isEmpty())
         json["approvedByName"] = approvedByName;
+
+    if (!rejectedById.isEmpty())
+        json["rejectedBy"] = rejectedById;
+    if (!rejectedByName.isEmpty())
+        json["rejectedByName"] = rejectedByName;
 
     if (!rooms.isEmpty())
         json["rooms"] = rooms;

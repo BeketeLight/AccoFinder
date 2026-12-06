@@ -92,6 +92,8 @@ public:
     QString verificationReason;
     QString approvedById;
     QString approvedByName;
+    QString rejectedById;
+    QString rejectedByName;
     QJsonArray rooms;
     bool isActive = false;
     const QString costCategory;
