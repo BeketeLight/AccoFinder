@@ -200,8 +200,8 @@ Item {
                 Layout.fillWidth: true
                 title: qsTr("Version")
                 kind: "action"
-                valueText: Qt.application.version.length > 0
-                           ? Qt.application.version
+                valueText: AppSettings.currentVersion().length > 0
+                           ? AppSettings.currentVersion()
                            : qsTr("Development build")
             }
 
