@@ -5,10 +5,10 @@ Item {
     id: root
 
     property string agentName: AppSettings.isLoggedIn() && AppSettings.userName().length > 0 ? AppSettings.userName() : "Agent"
-    // Commission rate defaults to 10% for agents when the backend hasn't set a
-    // value yet, so the hero never shows a confusing 0%. refreshTick makes the
-    // binding re-read AppSettings when the rate is fetched/updated mid-session.
-    property double commissionRate: (AppSettings.commissionRate() > 0 ? AppSettings.commissionRate() : 10) + refreshTick - refreshTick
+    // The agent's revenue share is the equal remainder after the admin-set
+    // platform percentage. refreshTick makes the binding re-read AppSettings
+    // when the platform settings are fetched/updated mid-session.
+    property double agentSharePercentage: ((100 - AppSettings.platformPercentage()) / 2) + refreshTick - refreshTick
     // The agent's work area is the location they provided at signup (we never
     // assign an area to an agent), stored in residentialAddress. refreshTick
     // makes this re-read AppSettings after the profile fetch completes.
@@ -255,12 +255,24 @@ Item {
         }
         return total
     }
+    // The agent's earning per realised booking is the equal remainder after the
+    // admin-set platform percentage; pending/expired holds never earn.
+    function sumAgentShare() {
+        var list = root.myBookings()
+        var share = ((100 - Number(AppSettings.platformPercentage())) / 2) / 100
+        var total = 0
+        for (var i = 0; i < list.length; i++) {
+            if (Utils.bookingStatusBucket(list[i].status) === "CONFIRMED")
+                total += Number(list[i].amount || 0) * share
+        }
+        return total
+    }
     property int pendingBookings: root.countBookingStatus(root.myBookings(), "PENDING") + refreshTick - refreshTick
     property int confirmedBookings: root.countBookingStatus(root.myBookings(), "CONFIRMED") + refreshTick - refreshTick
     property int cancelledBookings: root.countBookingStatus(root.myBookings(), "CANCELLED") + refreshTick - refreshTick
     property int expiredBookings: root.countBookingStatus(root.myBookings(), "EXPIRED") + refreshTick - refreshTick
     property real totalBookingValue: root.sumRealisedField("amount") + refreshTick - refreshTick
-    property real commissionEarned: root.sumRealisedField("commissionAmount") + refreshTick - refreshTick
+    property real commissionEarned: root.sumAgentShare() + refreshTick - refreshTick
 
     readonly property alias attentionModel: attentionModelId
     // Live C++ list models. These are populated by their owning view models
@@ -423,12 +435,6 @@ Item {
     // Data is fetched by the owning screen (AgentsDashboardScreen drives
     // refreshAll() on entry and on pull-to-refresh), so we don't auto-load here
     // to avoid a redundant duplicate backend call on every screen entry.
-
-    Connections {
-        enabled: root.pageActive
-        target: AgentViewModel
-        function onMyCommissionUpdated() { root.requestRefreshStats() }
-    }
 
     Connections {
         enabled: root.pageActive

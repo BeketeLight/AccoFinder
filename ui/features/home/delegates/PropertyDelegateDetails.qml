@@ -862,12 +862,10 @@ Page {
                         return;
                     }
 
-                    var commission = root.bookingFee * (AppSettings.platformCommissionRate() / 100);
-
                     // Whole-property booking: send propertyId instead of roomId.
-                    // BookingController needs a createPropertyBooking(...) entry
-                    // point that hits POST /bookings with { propertyId, … }.
-                    BookingController.createPropertyBooking(root.propertyId, root.bookingFee, commission);
+                    // The revenue split is applied server-side once the
+                    // payment settles, so the client only sends the fee.
+                    BookingController.createPropertyBooking(root.propertyId, root.bookingFee)
                 }
             }
         }

@@ -36,7 +36,7 @@ Page{
     property alias landlordInitials: detailDelegate.landlordInitials
     property alias bookingDate: detailDelegate.bookingDate
     property alias price: detailDelegate.price
-    property alias commission: detailDelegate.commission
+    property alias agentShare: detailDelegate.agentShare
     property alias paymentStatus: detailDelegate.paymentStatus
     property alias paymentMethod: detailDelegate.paymentMethod
     property alias paymentDate: detailDelegate.paymentDate

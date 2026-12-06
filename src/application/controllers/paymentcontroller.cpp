@@ -1,5 +1,7 @@
 #include "paymentcontroller.h"
+#include <QJsonObject>
 #include <QUuid>
+#include <memory>
 
 PaymentController::PaymentController(QObject *parent)
     : QObject(parent),
@@ -67,6 +69,23 @@ PaymentController::PaymentController(QObject *parent)
                 setLoading(false);
                 emit paymentRefunded(data.toVariantMap());
             });
+    connect(m_paymentRepo, &PaymentGatewayImpl::paymentsFetched,
+            this, [this](const QVariantList& payments) {
+                setLoading(false);
+
+                QVector<QVariantMap> rows;
+                rows.reserve(payments.size());
+                for (const QVariant& entry : payments) {
+                    const PaymentDto dto = PaymentDto::fromJson(
+                        QJsonObject::fromVariantMap(entry.toMap()));
+                    const std::unique_ptr<Payment> payment(dto.toDomainModel());
+                    if (payment)
+                        rows.append(paymentRow(payment.get()));
+                }
+
+                m_listModel->setRows(rows);
+                emit paymentCountChanged(m_listModel->size());
+            });
 }
 
 void PaymentController::createPayment(const QString& bookingId,
@@ -110,17 +129,13 @@ void PaymentController::refundPayment(Payment *payment)
     }
     setLoading(true);
 
-    // Mapping refund to cancelPayment in repository using existing payment data
-    m_paymentRepo->cancelPayment(
+    // A refund is its own operation: cancelling here used to flip a settled
+    // payment to Failed and return the booking to the market.
+    m_paymentRepo->refundPayment(
         payment->getId(),
         payment->getBookingId(),
-        payment->getAmount(),
-        payment->getMethod(),
-        PaymentStatus::Failed,
         payment->getTransactionalRef(),
-        payment->getPayoutStatus(),
-        payment->getPayoutDate()
-    );
+        QStringLiteral("Refund requested"));
 }
 
 void PaymentController::cancelPayment(const QString& id,
@@ -160,9 +175,8 @@ void PaymentController::cancelPayment(const QString& id,
 
 void PaymentController::getAllPayments()
 {
-    // The repository currently does not provide a method to get all payments.
-    // Signaling an error for now as it's not implemented in the service layer.
-    emit paymentError("GetAllPayments functionality is not yet available in the gateway.");
+    setLoading(true);
+    m_paymentRepo->getAllPayments();
 }
 
 void PaymentController::getPaymentStatus(const QString &id)
@@ -176,12 +190,11 @@ void PaymentController::getPaymentStatus(const QString &id)
 
 void PaymentController::refreshForUser(const QString& userId)
 {
-    if (userId.isEmpty()) {
-        emit paymentError("User ID is required.");
-        return;
-    }
-    setLoading(true);
-    m_paymentRepo->getPaymentById(userId);
+    Q_UNUSED(userId);
+    // The history list comes from the paginated collection endpoint. The
+    // per-user endpoint only ever returns the single latest payment, which
+    // left the history screen with one row.
+    getAllPayments();
 }
 
 void PaymentController::refreshForBooking(const QString& bookingId)
@@ -191,14 +204,15 @@ void PaymentController::refreshForBooking(const QString& bookingId)
         return;
     }
     setLoading(true);
-    m_paymentRepo->getPaymentById(bookingId);
+    m_paymentRepo->getPaymentByBooking(bookingId);
 }
 
-void PaymentController::appendPaymentToList(Payment* payment)
+QVariantMap PaymentController::paymentRow(Payment* payment) const
 {
-    if (!payment) return;
-
     QVariantMap row;
+    if (!payment)
+        return row;
+
     row["paymentId"]     = payment->getId();
     row["id"]            = payment->getId();
     row["bookingId"]     = payment->getBookingId();
@@ -212,6 +226,14 @@ void PaymentController::appendPaymentToList(Payment* payment)
     row["paidAt"]        = payment->getPaidAt();
     row["bookingConfirmed"]     = payment->isBookingConfirmed();
     row["bookingOutcomeReason"] = payment->getBookingOutcomeReason();
+    return row;
+}
+
+void PaymentController::appendPaymentToList(Payment* payment)
+{
+    if (!payment) return;
+
+    const QVariantMap row = paymentRow(payment);
 
     // Deduplicate by paymentId: replace if present, append otherwise
     QVector<QVariantMap> rows;

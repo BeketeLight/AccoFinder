@@ -20,7 +20,6 @@ public:
         EmailRole,
         PhoneRole,
         AreaRole,
-        CommissionRateRole,
         ActiveRole,
         StatusRole,
         AppliedDateRole

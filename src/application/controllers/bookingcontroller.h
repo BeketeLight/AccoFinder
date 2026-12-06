@@ -20,16 +20,15 @@ public:
     bool isLoading() const { return m_isLoading; }
 
 
-    // Room booking (existing QML call sites stay untouched).
+    // Room booking. The revenue split is computed server-side once the payment
+    // settles, so only the listing id and the admin-set fee are sent.
     Q_INVOKABLE void createBooking(const QString& roomId,
-                                   double amount,
-                                   double commissionAmount);
+                                   double amount);
     // Whole-property booking. Wraps the same repository call with
     // bookableItemType="Property". This is what PropertyDelegateDetails.qml
     // already calls.
     Q_INVOKABLE void createPropertyBooking(const QString& propertyId,
-                                           double amount,
-                                           double commissionAmount);
+                                           double amount);
     Q_INVOKABLE void fetchBookings();
     Q_INVOKABLE void fetchBookingById(const QString& id);
     Q_INVOKABLE void cancelBooking(const QString& id);

@@ -8,24 +8,24 @@ Item {
     readonly property alias disputesModel: disputesModelId
     readonly property alias viewModel: viewModelId
 
-    property string statusFilter: "ALL"   // ALL | Open | In review | Resolved | Rejected
+    property string statusFilter: "ALL"   // ALL | Open | Resolved | Rejected
 
     property int openCount: 0
-    property int inReviewCount: 0
+    property int rejectedCount: 0
     property int resolvedCount: 0
 
     function refresh() {
-        var open = 0, review = 0, resolved = 0
+        var open = 0, rejected = 0, resolved = 0
         for (var i = 0; i < disputesModelId.count; i++) {
             var d = disputesModelId.get(i)
             if (!d) continue
             var s = d.status
             if (s === "Open") open++
-            else if (s === "In review") review++
+            else if (s === "Rejected") rejected++
             else if (s === "Resolved") resolved++
         }
         root.openCount = open
-        root.inReviewCount = review
+        root.rejectedCount = rejected
         root.resolvedCount = resolved
         applyFilters()
     }
@@ -84,7 +84,6 @@ Item {
     function mapStatus(raw) {
         if (raw.toLowerCase() === "open") return "Open"
         if (raw.toLowerCase() === "resolved") return "Resolved"
-        if (raw.toLowerCase() === "in review") return "In review"
         if (raw.toLowerCase() === "rejected") return "Rejected"
         return "Open"
     }
@@ -119,6 +118,14 @@ Item {
         function onCountChanged() { root.reload() }
         function onDataChanged() { root.reload() }
         function onModelReset() { root.reload() }
+    }
+
+    // The optimistic row update above is only a hint. If the API rejects the
+    // resolve, re-read the authoritative model so the card does not keep
+    // showing a status the server never accepted.
+    Connections {
+        target: DisputesListViewModel
+        function onDisputeError(error) { root.reload() }
     }
 
     Component.onCompleted: {

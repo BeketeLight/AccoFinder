@@ -29,7 +29,7 @@ Item {
     property int openDisputes: (DashboardController !== null ? DashboardController.openDisputes : 0) + refreshTick - refreshTick
     property int totalBookings: (DashboardController !== null ? DashboardController.totalBookings : 0) + refreshTick - refreshTick
     property real totalBookingValue: (DashboardController !== null ? DashboardController.totalBookingValue : 0) + refreshTick - refreshTick
-    property real platformCommission: (DashboardController !== null ? DashboardController.platformCommission : 0) + refreshTick - refreshTick
+    property real platformRevenue: (DashboardController !== null ? DashboardController.platformCommission : 0) + refreshTick - refreshTick
 
     // Payment & commission oversight summary
     property real paymentsCollected: 0 + refreshTick - refreshTick

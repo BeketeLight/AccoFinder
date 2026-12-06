@@ -36,25 +36,6 @@ Page {
 
     readonly property bool holdExpired: hasHold && holdSecondsRemaining <= 0
 
-    // True only when the text in the amount field parses to exactly root.amount.
-    // Handles formatted inputs like "55,000", "MK 55000", and "55000.00".
-    readonly property bool amountMatches: {
-        if (root.amount <= 0)
-            return false;
-        if (!summary || !summary.text)
-            return false;
-
-        var cleaned = String(summary.text).replace(/[^0-9.]/g, "");
-        if (cleaned.length === 0)
-            return false;
-
-        var typed = Number(cleaned);
-        if (isNaN(typed))
-            return false;
-
-        return Math.round(typed * 100) === Math.round(root.amount * 100);
-    }
-
     readonly property string holdCountdownText: {
         var total = Math.max(0, root.holdSecondsRemaining);
         var mins = Math.floor(total / 60);
@@ -336,17 +317,20 @@ Page {
                             {
                                 ref_id: "20be6c20-adeb-4b5b-a7ba-0769820df4fb",
                                 name: qsTr("Airtel Money"),
-                                icon: "qrc:/ui/assets/payment/airtel.svg"
+                                icon: "qrc:/ui/assets/payment/airtel.svg",
+                                method: "mobile_money"
                             },
                             {
                                 ref_id: "27494cb5-ba9e-437f-a114-4e7a7686bcca",
                                 name: qsTr("TNM Mpamba"),
-                                icon: "qrc:/ui/assets/payment/tnm-logo.svg"
+                                icon: "qrc:/ui/assets/payment/tnm-logo.svg",
+                                method: "mobile_money"
                             },
                             {
                                 ref_id: "550c35a2-86aa-4590-9931-8f23e664cee9",
-                                name: "Card",
-                                icon: "qrc:/ui/assets/payment/PayChangu.svg"
+                                name: qsTr("Changu Wallet"),
+                                icon: "qrc:/ui/assets/payment/PayChangu.svg",
+                                method: "mobile_money"
                             },
                         ]
 
@@ -382,9 +366,18 @@ Page {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    root.selectedOperatorRefId = modelData.ref_id || "";
+                                    // Backend operators are always mobile money; a
+                                    // model entry without a ref_id is a non-MoMo
+                                    // method (e.g. card/bank) and must not be
+                                    // sent as a mobile money charge.
+                                    var refId = modelData.ref_id || "";
+                                    var method = modelData.method
+                                        || (refId.length > 0 ? "mobile_money" : "card");
+
+                                    root.selectedMethod = method;
+                                    root.selectedOperatorRefId =
+                                        method === "mobile_money" ? refId : "";
                                     root.selectedOperatorName = modelData.name || "";
-                                    root.selectedMethod = (modelData.ref_id || "").length > 0 ? "mobile_money" : "card";
                                 }
                             }
                         }

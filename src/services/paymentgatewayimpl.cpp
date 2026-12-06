@@ -108,6 +108,31 @@ void PaymentGatewayImpl::getPaymentById(const QString& id)
     );
 }
 
+void PaymentGatewayImpl::getPaymentByBooking(const QString& bookingId)
+{
+    APIClient::instance().get(
+        QString("/payments/booking/%1").arg(bookingId),
+        [this] (bool success, const QJsonObject& response)
+        {
+            if (!success) {
+                emit paymentError(
+                    response.value("message").toString("Could not load payment"));
+                return;
+            }
+
+            // `data` is null when the booking has no payment yet.
+            const QJsonObject data = response.value("data").toObject();
+            if (data.isEmpty()) {
+                emit paymentLoaded(nullptr);
+                return;
+            }
+
+            PaymentDto dto = PaymentDto::fromJson(data);
+            emit paymentLoaded(dto.toDomainModel());
+        }
+    );
+}
+
  void PaymentGatewayImpl::cancelPayment(const QString& id,
                        const QString& bookingId, 
                        double amount, 
@@ -233,8 +258,29 @@ void PaymentGatewayImpl::fetchOperators()
         }
         );
 }
-// QList<Payment *> PaymentGatewayImpl::getAllPayments()
-// {
+void PaymentGatewayImpl::getAllPayments()
+{
+    // Paginated history endpoint, already scoped by the backend to the
+    // caller's own bookings (admins see every payment).
+    APIClient::instance().get(
+        QStringLiteral("/payments?page=1&limit=100"),
+        [this](bool success, const QJsonObject& response)
+        {
+            if (!success) {
+                emit paymentError(
+                    response.value("message").toString("Could not load payments"));
+                return;
+            }
 
-// }
+            const QJsonArray array = response.value("data").toArray();
+            QVariantList rows;
+            rows.reserve(array.size());
+            for (const QJsonValue& value : array) {
+                if (value.isObject())
+                    rows.append(value.toObject().toVariantMap());
+            }
+            emit paymentsFetched(rows);
+        }
+    );
+}
 

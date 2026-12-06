@@ -33,7 +33,7 @@ Item {
             Layout.fillWidth: true
             model: [
                 { value: String(root.disputesModel.openCount), label: qsTr("Open"), color: root.dangerColor },
-                { value: String(root.disputesModel.inReviewCount), label: qsTr("In review"), color: root.warningColor },
+                { value: String(root.disputesModel.rejectedCount), label: qsTr("Rejected"), color: root.mutedColor },
                 { value: String(root.disputesModel.resolvedCount), label: qsTr("Resolved"), color: root.successColor }
             ]
         }
@@ -46,7 +46,6 @@ Item {
                 model: [
                     { key: "ALL", label: qsTr("All") },
                     { key: "Open", label: qsTr("Open") },
-                    { key: "In review", label: qsTr("In review") },
                     { key: "Resolved", label: qsTr("Resolved") },
                     { key: "Rejected", label: qsTr("Rejected") }
                 ]

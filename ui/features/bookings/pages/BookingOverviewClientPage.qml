@@ -112,7 +112,7 @@ Page {
             roomId: model.roomId ?? ""
             clientEmail: model.clientEmail ?? ""
             baseAmount: model.amount ?? 0.0
-            serviceFee: model.commissionAmount ?? 0.0
+            serviceFee: 0
             holdExpiresAt: model.holdExpiresAt ?? ""
             // Action Signals
             onRemoveRequested: {

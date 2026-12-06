@@ -10,7 +10,6 @@ class Agent : public User
 public:
     Agent(const QString& employeeId,
           const QString& assignedArea,
-          const double& commissionRate,
           const bool& isActive,
           const QString& firstName,
           const QString& lastName,
@@ -24,22 +23,18 @@ public:
     QString getAssignedArea() const;
     void setAssignedArea(const QString &assignedArea);
 
-    double getCommissionRate() const;
-    void setCommissionRate(double commissionRate);
-
     bool getIsActive() const;
     void setIsActive(bool isActive);
+
+signals:
+    void agentProfileCreated();
+    void assignedAreaChanged();
+    void isActiveChanged();
 
 private:
     QString m_employeeId;
     QString m_assignedArea;
-    double m_commissionRate;
     bool m_isActive;
-signals:
-    void agentProfileCreated();
-    void commissionRateChanged();
-    void assignedAreaChanged();
-    void isActiveChanged();
 };
 
 #endif // AGENT_H

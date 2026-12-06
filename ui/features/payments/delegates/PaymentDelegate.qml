@@ -19,7 +19,7 @@ Rectangle {
     readonly property string statusLabel: {
         switch (root.status) {
         case 0:
-            return "Processing";
+            return "Initiated";
         case 1:
             return "Pending";
         case 2:

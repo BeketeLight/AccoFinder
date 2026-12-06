@@ -17,16 +17,18 @@ Item {
     readonly property color borderColor: "#E5E7EB"
 
     property var disputesModel: DisputesListViewModel.disputesListModel
+    property bool canManage: false
+    property bool isAgent: false
 
     function tintBg(status) {
         if (String(status).toLowerCase() === "resolved") return "#ECFDF5"
-        if (String(status).toLowerCase() === "in review") return "#FFFBEB"
+        if (String(status).toLowerCase() === "rejected") return "#F3F4F6"
         return "#FEF2F2"
     }
 
     function tintFg(status) {
         if (String(status).toLowerCase() === "resolved") return "#166534"
-        if (String(status).toLowerCase() === "in review") return "#92400E"
+        if (String(status).toLowerCase() === "rejected") return "#4B5563"
         return "#B91C1C"
     }
 
@@ -38,7 +40,9 @@ Item {
 
         Label {
             Layout.fillWidth: true
-            text: qsTr("Disputes raised on your listings")
+            text: root.isAgent
+                  ? qsTr("Disputes raised on your listings")
+                  : qsTr("Disputes you raised")
             color: root.mutedColor
             font.pixelSize: 12
             wrapMode: Text.WordWrap
@@ -64,10 +68,19 @@ Item {
                     model: root.disputesModel
 
                     delegate: DisputeDelegate {
+                        disputeId: model.id
                         issue: model.issue
                         bookingId: model.bookingId
                         status: model.status
+                        canManage: root.canManage
                         showSeparator: index < root.disputesModel.count - 1
+
+                        onResolveRequested: function(id, idx) {
+                            DisputesListViewModel.resolveDispute(idx, id, "Resolved")
+                        }
+                        onRejectRequested: function(id, idx) {
+                            DisputesListViewModel.resolveDispute(idx, id, "Rejected")
+                        }
                     }
                 }
             }

@@ -11,8 +11,6 @@ AgentViewModel::AgentViewModel(QObject *parent)
             this, &AgentViewModel::onAgentUpdated);
     connect(m_agentController, &AgentController::agentError,
             this, &AgentViewModel::onAgentError);
-    connect(m_agentController, &AgentController::myCommissionUpdated,
-            this, &AgentViewModel::myCommissionUpdated);
 }
 
 void AgentViewModel::setLoading(bool loading)
@@ -29,10 +27,10 @@ void AgentViewModel::getAgents()
     m_agentController->getAgents();
 }
 
-void AgentViewModel::updateAgent(const QString &agentId, const QString &area, double commissionRate)
+void AgentViewModel::updateAgent(const QString &agentId, const QString &area)
 {
     setLoading(true);
-    m_agentController->updateAgent(agentId, area, commissionRate);
+    m_agentController->updateAgent(agentId, area);
 }
 
 void AgentViewModel::setActive(const QString &agentId, bool active)
@@ -41,23 +39,12 @@ void AgentViewModel::setActive(const QString &agentId, bool active)
     m_agentController->setAgentActive(agentId, active);
 }
 
-void AgentViewModel::setAllAgentsCommission(double commissionRate)
-{
-    setLoading(true);
-    m_agentController->setAllAgentsCommission(commissionRate);
-}
-
-void AgentViewModel::getMyCommission()
-{
-    m_agentController->getMyCommission();
-}
-
 void AgentViewModel::addAgent(const QString &firstName, const QString &lastName,
                               const QString &email, const QString &phone,
-                              const QString &area, double commissionRate)
+                              const QString &area)
 {
     Agent* agent = new Agent(QString("AG-%1").arg(100 + m_agentListModel->rowCount() + 1),
-                             area, commissionRate, true,
+                             area, true,
                              firstName, lastName, email, phone,
                              QDateTime::currentDateTime(), this);
     m_agentListModel->addAgent(agent);
@@ -74,7 +61,6 @@ QVariantMap AgentViewModel::findAgentById(const QString &agentId) const
             row["email"] = m_agentListModel->data(idx, AgentListModel::EmailRole);
             row["phone"] = m_agentListModel->data(idx, AgentListModel::PhoneRole);
             row["area"] = m_agentListModel->data(idx, AgentListModel::AreaRole);
-            row["commissionRate"] = m_agentListModel->data(idx, AgentListModel::CommissionRateRole);
             row["active"] = m_agentListModel->data(idx, AgentListModel::ActiveRole);
             return row;
         }
@@ -90,18 +76,6 @@ int AgentViewModel::activeCount() const
             ++c;
     }
     return c;
-}
-
-double AgentViewModel::averageCommission() const
-{
-    int count = m_agentListModel->rowCount();
-    if (count <= 0)
-        return 0.0;
-    double total = 0.0;
-    for (int i = 0; i < count; ++i) {
-        total += m_agentListModel->data(m_agentListModel->index(i, 0), AgentListModel::CommissionRateRole).toDouble();
-    }
-    return total / count;
 }
 
 void AgentViewModel::onAgentsLoaded(QList<Agent *> &agents)

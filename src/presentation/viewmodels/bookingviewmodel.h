@@ -19,11 +19,9 @@ public:
     BookingListModel *bookingListModel() const { return m_bookingListModel.data(); }
 
     Q_INVOKABLE void createBooking(const QString& roomId,
-                                   double amount,
-                                   double commissionAmount);
+                                   double amount);
     Q_INVOKABLE void createPropertyBooking(const QString& propertyId,
-                                           double amount,
-                                           double commissionAmount);
+                                           double amount);
 
     Q_INVOKABLE void fetchBookings();
     Q_INVOKABLE void fetchBookingById(const QString& id);

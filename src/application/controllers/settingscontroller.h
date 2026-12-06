@@ -11,17 +11,22 @@ public:
     explicit SettingsController(QObject *parent = nullptr);
 
     // Fetches the admin-controlled platform settings from the API and caches
-    // the booking fee in AppSettings so the booking screen reads it locally.
-    // Called once at startup and available to QML on demand.
+    // the booking fee and revenue split in AppSettings so the booking screen
+    // reads them locally. Called once at startup and available on demand.
     Q_INVOKABLE void fetchPlatformSettings();
-    Q_INVOKABLE void updatePlatformSettings(double bookingFee, double commissionRate);
+
+    // Only the platform share is editable; the landlord and agent shares are
+    // derived from it as the equal remainder.
+    Q_INVOKABLE void updatePlatformSettings(double bookingFee, double platformPercentage);
 
 signals:
-    void platformSettingsLoaded(double bookingFee, double commissionRate);
-    void platformSettingsUpdated(double bookingFee, double commissionRate);
+    void platformSettingsLoaded(double bookingFee, double platformPercentage);
+    void platformSettingsUpdated(double bookingFee, double platformPercentage);
     void settingsError(const QString& error);
 
 private:
+    void applyPlatformSettings(double bookingFee, double platformPercentage);
+
     SettingsRepositoryImpl* m_settingsRepository;
 };
 

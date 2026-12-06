@@ -560,15 +560,10 @@ Page {
                         return;
                     }
 
-                    // The client pays the platform booking fee; the owning agent
-                    // earns a commission on that booking (a % of what is paid,
-                    // set by the admin and cached in AppSettings).
-                    var commission = root.bookingFee * (AppSettings.platformCommissionRate() / 100);
-
-                    BookingController.createBooking(root.quarterId      // roomId
-                    , root.bookingFee   // amount (platform booking fee, admin-set)
-                    , commission         // commissionAmount (agent's earning)
-                    );
+                    // The client pays the platform booking fee; the platform
+                    // share and the landlord/agent split are computed
+                    // server-side when the payment settles.
+                    BookingController.createBooking(root.quarterId, root.bookingFee)
                 }
             }
         }

@@ -24,7 +24,10 @@ Rectangle {
     property string clientPhone: model.clientPhone ?? "N/A"
     property string dateRange: model.bookingDate ?? model.dateRange ?? "N/A"
     property real price: Number(model.amount ?? 0)
-    property real commission: Number(model.commissionAmount ?? 0)
+    // The agent's earning for this booking: the equal remainder after the
+    // admin-set platform share (the client pays the full booking fee; the
+    // platform and landlord/agent split the remainder at settlement).
+    property real agentShare: Number(model.amount ?? 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100)
     property string propertyLocation: model.location ?? ""
     property string roomType: model.roomType ?? "Standard Room"
     property string roomId: model.roomId ?? ""
@@ -162,7 +165,7 @@ Rectangle {
                 clientInitial: root.clientInitial || "B" ,
                 checkIn: root.checkIn || root.bookingDate || root.dateRange || "",
                 price: root.price,
-                commission: root.commission,
+                agentShare: root.agentShare,
                 landlord: root.landlord || "",
                 landlordInitials: root.landlordInitials || "" ,
                 landlordPhone: root.landlordPhone || ""

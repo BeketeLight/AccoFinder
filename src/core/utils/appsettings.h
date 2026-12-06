@@ -90,9 +90,6 @@ public:
     Q_INVOKABLE void setAssignedArea(const QString &value);
     Q_INVOKABLE QString assignedArea() const;
 
-    Q_INVOKABLE void setCommissionRate(double value);
-    Q_INVOKABLE double commissionRate() const;
-
     // =========================
     // PLATFORM
     // =========================
@@ -102,11 +99,17 @@ public:
     Q_INVOKABLE void setBookingFee(double value);
     Q_INVOKABLE double bookingFee() const;
 
-    // Agent commission on a booking, as a percentage of the booking fee
-    // (e.g. 10 = 10% of what the client pays). Cached from the API so checkout
-    // computes the agent's earning locally.
-    Q_INVOKABLE void setPlatformCommissionRate(double value);
-    Q_INVOKABLE double platformCommissionRate() const;
+    // PLATFORM REVENUE SPLIT (of total collected P)
+    // The platform percentage is admin-controlled; the landlord and agent
+    // always receive the equal remainder.
+    Q_INVOKABLE void setPlatformPercentage(double value);
+    Q_INVOKABLE double platformPercentage() const;
+
+    Q_INVOKABLE void setLandlordPercentage(double value);
+    Q_INVOKABLE double landlordPercentage() const;
+
+    Q_INVOKABLE void setAgentPercentage(double value);
+    Q_INVOKABLE double agentPercentage() const;
 
     Q_INVOKABLE void setAgentActive(bool value);
     Q_INVOKABLE bool agentActive() const;
@@ -264,8 +267,14 @@ signals:
     // Emitted when the platform booking fee changes so QML bindings refresh.
     void bookingFeeChanged();
 
-    // Emitted when the platform commission rate changes so QML bindings refresh.
-    void platformCommissionRateChanged();
+    // Emitted when the platform split percentage changes so QML bindings refresh.
+    void platformPercentageChanged();
+
+    // Emitted when the landlord split percentage changes so QML bindings refresh.
+    void landlordPercentageChanged();
+
+    // Emitted when the agent split percentage changes so QML bindings refresh.
+    void agentPercentageChanged();
 
     // Emitted when the user's saved-room list changes, so QML hearts and
     // the Saves screen can re-read favouriteRoomIds().

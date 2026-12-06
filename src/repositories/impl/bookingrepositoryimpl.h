@@ -16,8 +16,7 @@ public:
     void createBooking(
         const QString& bookableItemId,
         const QString& clientId,
-        double amount,
-        double commissionAmount
+        double amount
     ) override;
     void getBooking() override;
     void cancelBooking(const QString& id) override;

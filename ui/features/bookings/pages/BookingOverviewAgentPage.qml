@@ -63,7 +63,7 @@ Page {
                     roomId: model.roomId ?? "",
                     clientEmail: model.clientEmail ?? "",
                     clientInitial: model.clientInitial ?? "",
-                    commission: model.commissionAmount ?? 0.0,
+                    agentShare: Number(model.amount ? model.amount : 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
                 })
             }
         }

@@ -42,7 +42,19 @@ Item{
     property string paymentDate: ""
 
     readonly property string statusKey: String(status).trim().toUpperCase()
-    readonly property bool canRaiseDispute: statusKey === "CANCELLED" || statusKey === "EXPIRED"
+    // A client can report a problem once a booking exists beyond the payment
+    // window. Pending/in-flight bookings are not disputable yet because there
+    // is no settled transaction to argue about.
+    readonly property bool canRaiseDispute:
+        statusKey.length > 0
+        && statusKey !== "PENDING"
+        && statusKey !== "PENDING_PAYMENT"
+        && statusKey !== "PENDING PAYMENT"
+        && statusKey !== "PENDINGPAYMENT"
+        && statusKey !== "PAYMENT_IN_FLIGHT"
+        && statusKey !== "PAYMENTINFLIGHT"
+        && statusKey !== "PAYMENT PROCESSING"
+        && statusKey !== "PAYMENTPROCESSING"
 
     property string createdTime: ""
     property string holdExpiresAt:  ""
@@ -62,6 +74,7 @@ Item{
     signal cancelBookingRequested()
     signal contactHostRequested()
     signal payNowRequested(string bookingId, real amount, var holdExpiresAt)
+    signal disputeRequested()
 
     //Component used to get image using
     //propertyId and roomId
@@ -240,12 +253,10 @@ Item{
                 implicitHeight: 50
                 buttonColor: root.primaryColor
                 onClicked: {
-                    console.log("Pay now", delegateRoot.bookingId, delegateRoot.price, delegateRoot.holdExpiresAt)
+                    console.log("Pay now", root.bookingId, root.price, root.holdExpiresAt)
                     root.payNowRequested(
                         root.bookingId,
-                        //Number(delegateRoot.price),
-                        Number(rootoot.price),
-                        //detailsPage.holdExpiresAt
+                        Number(root.price),
                         root.holdExpiresAt
                     )
                 }
@@ -264,6 +275,24 @@ Item{
                     cancelBookingDialog.open()
                 }
             }
+        }
+
+        // --- REPORT A PROBLEM ---
+        // Only the booking's own client reaches this screen, and the backend
+        // scopes dispute creation to that client. Hidden while the payment is
+        // still being resolved.
+        CustomButton {
+            id: disputeBtn
+            visible: root.canRaiseDispute
+            text: qsTr("Report a problem")
+            textColor: root.errorColor
+            Layout.fillWidth: true
+            implicitHeight: 48
+            cornerRadius: 12
+            borderColor: "#FCA5A5"
+            borderWidth: 1
+            buttonColor: "#FEF2F2"
+            onClicked: root.disputeRequested()
         }
     }
 

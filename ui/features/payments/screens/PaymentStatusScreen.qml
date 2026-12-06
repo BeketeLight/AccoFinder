@@ -84,13 +84,15 @@ Item {
             root.status = payment.status;
             root.method = payment.method;
             root.transactionRef = payment.transactionRef;
+            // The history screen only pushes a payment id; without this the
+            // poll timer never starts because chargeId stays empty.
+            root.chargeId = payment.transactionRef;
             root.amount = payment.amount;
             root.statusMessage = "";
         }
-        function onPaymentRefunded(payment) {
-            if (!payment)
-                return;
-            root.status = payment.status;
+        function onPaymentRefunded(data) {
+            // Refund responses are a plain payload map, not a Payment object.
+            root.status = 4;
             root.statusMessage = qsTr("Payment was refunded.");
         }
         function onPaymentError(error) {

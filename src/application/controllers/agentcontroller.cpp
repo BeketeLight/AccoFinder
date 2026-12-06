@@ -20,8 +20,6 @@ AgentController::AgentController(QObject *parent)
             this, &AgentController::applicationRejected);
     connect(m_repository, &AgentRepositoryImpl::applicationNotesUpdated,
             this, &AgentController::applicationNotesUpdated);
-    connect(m_repository, &AgentRepositoryImpl::myCommissionUpdated,
-            this, &AgentController::myCommissionUpdated);
 }
 
 void AgentController::setLoading(bool loading)
@@ -48,14 +46,14 @@ void AgentController::getAgentById(const QString &agentId)
     m_repository->getAgentById(agentId);
 }
 
-void AgentController::updateAgent(const QString &agentId, const QString &area, double commissionRate)
+void AgentController::updateAgent(const QString &agentId, const QString &area)
 {
     if (agentId.isEmpty()) {
         emit agentError("agentId cannot be empty");
         return;
     }
     setLoading(true);
-    m_repository->updateAgent(agentId, area, commissionRate);
+    m_repository->updateAgent(agentId, area);
 }
 
 void AgentController::setAgentActive(const QString &agentId, bool active)
@@ -66,17 +64,6 @@ void AgentController::setAgentActive(const QString &agentId, bool active)
     }
     setLoading(true);
     m_repository->setAgentActive(agentId, active);
-}
-
-void AgentController::setAllAgentsCommission(double commissionRate)
-{
-    setLoading(true);
-    m_repository->setAllAgentsCommission(commissionRate);
-}
-
-void AgentController::getMyCommission()
-{
-    m_repository->getMyCommission();
 }
 
 void AgentController::getAgentApplications()

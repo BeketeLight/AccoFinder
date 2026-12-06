@@ -20,20 +20,16 @@ public:
     bool isLoading() const { return m_isLoading; }
 
     Q_INVOKABLE void getAgents();
-    Q_INVOKABLE void updateAgent(const QString& agentId, const QString& area, double commissionRate);
+    Q_INVOKABLE void updateAgent(const QString& agentId, const QString& area);
     Q_INVOKABLE void setActive(const QString& agentId, bool active);
-    Q_INVOKABLE void setAllAgentsCommission(double commissionRate);
-    Q_INVOKABLE void getMyCommission();
     Q_INVOKABLE void addAgent(const QString& firstName,
                               const QString& lastName,
                               const QString& email,
                               const QString& phone,
-                              const QString& area,
-                              double commissionRate);
+                              const QString& area);
     Q_INVOKABLE QVariantMap findAgentById(const QString& agentId) const;
 
     Q_INVOKABLE int activeCount() const;
-    Q_INVOKABLE double averageCommission() const;
 
 private:
     bool m_isLoading = false;
@@ -51,7 +47,6 @@ signals:
     void isLoadingChanged(bool isLoading);
     void agentError(const QString& error);
     void agentUpdatedSignal(const QString& agentId);
-    void myCommissionUpdated(double commissionRate);
 };
 
 #endif // AGENTVIEWMODEL_H

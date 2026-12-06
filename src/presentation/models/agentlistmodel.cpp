@@ -29,8 +29,6 @@ QVariant AgentListModel::data(const QModelIndex &index, int role) const
             return agent->getPhone();
         case AreaRole:
             return agent->getAssignedArea();
-        case CommissionRateRole:
-            return agent->getCommissionRate();
         case ActiveRole:
             return agent->getIsActive();
         case StatusRole:
@@ -53,7 +51,6 @@ QHash<int, QByteArray> AgentListModel::roleNames() const
         {EmailRole, "email"},
         {PhoneRole, "phone"},
         {AreaRole, "area"},
-        {CommissionRateRole, "commissionRate"},
         {ActiveRole, "active"},
         {StatusRole, "status"},
         {AppliedDateRole, "appliedDate"}
@@ -141,7 +138,6 @@ QVariantMap AgentListModel::at(int index) const
     row["email"] = data(idx, EmailRole);
     row["phone"] = data(idx, PhoneRole);
     row["area"] = data(idx, AreaRole);
-    row["commissionRate"] = data(idx, CommissionRateRole);
     row["active"] = data(idx, ActiveRole);
     row["status"] = data(idx, StatusRole);
     row["appliedDate"] = data(idx, AppliedDateRole);

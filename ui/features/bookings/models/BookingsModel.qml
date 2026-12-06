@@ -190,8 +190,12 @@ Item {
 
             // Financial Breakdown
             "amount": it.amount,
-            "commissionAmount": it.commissionAmount,
-            "totalAmount": it.amount + it.commissionAmount,
+            // The agent earning is the equal remainder after the admin-set
+            // platform share; the client pays the full booking fee.
+            "agentShare": Number(it.agentShare || 0) > 0
+                ? Number(it.agentShare)
+                : (Number(it.amount) || 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
+            "totalAmount": it.amount,
 
             // Joined Client Info
             "clientId": it.clientId,
@@ -266,7 +270,6 @@ Item {
             var rId = m.data(idx, Qt.UserRole + 2)          // roomId
             var bDate = m.data(idx, Qt.UserRole + 3)        // bookingDate
             var amt = m.data(idx, Qt.UserRole + 4)          // amount
-            var commAmt = m.data(idx, Qt.UserRole + 5)      // commissionAmount
             var rawStat = m.data(idx, Qt.UserRole + 6)      // status
 
             var stat = rawStat ? rawStat : root.bookingStatus.PENDING
@@ -335,7 +338,10 @@ Item {
                 "roomId": rId,
                 "bookingDate": bDate,
                 "amount": Number(amt) || 0, /// real property price
-                "commissionAmount": Number(commAmt) || 0, // real commission
+                // The agent earning is the equal remainder after the admin-set
+                // platform share; compute it from the live split settings so a
+                // retired per-booking commission value can never resurface.
+                "agentShare": (Number(amt) || 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
                 "status": stat,
                 "matches": true,
 

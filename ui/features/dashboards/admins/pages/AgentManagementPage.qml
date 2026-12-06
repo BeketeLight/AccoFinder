@@ -30,7 +30,6 @@ Item {
         editDialog.agentId = agent.agentId
         editDialog.agentName = agent.name
         editAreaDropdown.currentIndex = ["Lilongwe", "Blantyre", "Mzuzu", "Zomba", "Kasungu", "Salima", "Mangochi"].indexOf(agent.area)
-        editRateInput.text = String(agent.commissionRate)
         editError.text = ""
         editDialog.open()
     }
@@ -53,7 +52,7 @@ Item {
             Button {
                 id: newAgentButton
                 Layout.preferredHeight: 32
-                text: qsTr("+ Promote agent")
+                text: qsTr("+ Promote to agent")
 
                 contentItem: Label {
                     horizontalAlignment: Text.AlignHCenter
@@ -77,7 +76,7 @@ Item {
             Button {
                 id: commissionButton
                 Layout.preferredHeight: 32
-                text: qsTr("Set commission")
+                text: qsTr("Set revenue split")
 
                 contentItem: Label {
                     horizontalAlignment: Text.AlignHCenter
@@ -113,8 +112,8 @@ Item {
             StatCard {
                 Layout.fillWidth: true
                 lableFontSize: 18
-                label: qsTr("Platform commission")
-                valueText: Number(AppSettings.platformCommissionRate()).toFixed(1) + "%"
+                label: qsTr("Platform share")
+                valueText: Number(AppSettings.platformPercentage()).toFixed(1) + "%"
                 accentColor: root.warningColor
             }
         }
@@ -128,15 +127,14 @@ Item {
                 email: model.email
                 phone: model.phone
                 area: model.area
-                commissionRate: model.commissionRate
                 active: model.active
                 onEditRequested: (agentId) => root.openEditor(root.agentsModel.findAgent(agentId))
                 onToggleRequested: (agentId, name, activate) => {
-                    agentConfirmDialog.agentId = agentId
-                    agentConfirmDialog.agentName = name
-                    agentConfirmDialog.activate = activate
-                    agentConfirmDialog.open()
-                }
+                                       agentConfirmDialog.agentId = agentId
+                                       agentConfirmDialog.agentName = name
+                                       agentConfirmDialog.activate = activate
+                                       agentConfirmDialog.open()
+                                   }
             }
         }
     }
@@ -266,22 +264,12 @@ Item {
                 Layout.fillWidth: true
                 spacing: 4
 
-                Label { text: qsTr("Commission rate (%)"); font.pixelSize: 12; font.bold: true; color: "#1F2937" }
-
-                AppTextInput {
-                    id: editRateInput
+                Label {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 44
-                    fieldHeight: 44
-                    label: ""
-                    placeholder: ""
-                    fontPixelSize: 13
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    backgroundColor: "#FFFFFF"
-                    textColor: "#111827"
-                    borderColor: "#E5E7EB"
-                    focusColor: "#2563EB"
-                    errorColor: "#DC2626"
+                    text: qsTr("Revenue is set platform-wide by the admin. The remainder after the platform share is split equally between the landlord and the agent.")
+                    color: root.mutedColor
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
                 }
 
                 Label { id: editError; visible: text.length > 0; text: ""; color: "#DC2626"; font.pixelSize: 11 }
@@ -340,15 +328,10 @@ Item {
                             editError.text = qsTr("Select an assigned area")
                             return
                         }
-                        var rate = parseFloat(editRateInput.text)
-                        if (isNaN(rate) || rate <= 0 || rate > 50) {
-                            editError.text = qsTr("Commission must be between 1 and 50")
-                            return
-                        }
+                        editError.text = ""
                         root.agentsModel.updateAgent(editDialog.agentId, {
-                            area: editAreaDropdown.currentText,
-                            commissionRate: Math.round(rate)
-                        })
+                                                         area: editAreaDropdown.currentText
+                                                     })
                         console.log("Agent updated:", JSON.stringify(
                                         root.agentsModel.findAgent(editDialog.agentId)))
                         root.agentUpdated(editDialog.agentId)
@@ -367,18 +350,33 @@ Item {
     Dialog {
         id: commissionDialog
         modal: true
-        width: Math.min(parent ? parent.width - 40 : 320, 340)
-        anchors.centerIn: parent
+        // Centre against the window overlay rather than the (possibly
+        // scrolled, much taller) page item, so the dialog cannot drift off
+        // centre or off-screen on a phone.
+        parent: Overlay.overlay
+        width: Math.min(340, Overlay.overlay ? Overlay.overlay.width - 40 : 340)
+        x: Overlay.overlay ? Math.round((Overlay.overlay.width - width) / 2) : 0
+        y: Overlay.overlay ? Math.round((Overlay.overlay.height - height) / 2) : 0
         padding: 18
 
-        title: qsTr("Set commission for all agents")
+        // The platform keeps its share of the collected amount first; the
+        // remainder is split equally between the landlord and the agent.
+        readonly property real platformShare: {
+            var value = parseFloat(platformPercentageInput.text)
+            if (isNaN(value))
+                return 0
+            return Math.max(0, Math.min(100, value))
+        }
+        readonly property real partnerShare: (100 - platformShare) / 2
+
+        title: qsTr("Revenue settings")
 
         contentItem: ColumnLayout {
             spacing: 12
 
             Label {
                 Layout.fillWidth: true
-                text: qsTr("This applies the same commission rate to every agent on the platform.")
+                text: qsTr("The platform keeps the percentage you set. The remaining money is split equally between the landlord and the agent.")
                 color: root.mutedColor
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
@@ -388,20 +386,18 @@ Item {
                 Layout.fillWidth: true
                 spacing: 4
 
-                Label { text: qsTr("Commission rate (%)"); font.pixelSize: 12; font.bold: true; color: "#1F2937" }
+                Label { text: qsTr("Platform share (%)"); font.pixelSize: 12; font.bold: true; color: "#1F2937" }
 
                 AppTextInput {
-                    id: commissionRateInput
+                    id: platformPercentageInput
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
                     fieldHeight: 44
                     label: ""
                     placeholder: ""
-                    text: root.agentsModel.agentsModel.count > 0
-                          ? String(root.agentsModel.averageCommission)
-                          : "10"
+                    text: String(AppSettings.platformPercentage())
                     fontPixelSize: 13
-                    inputMethodHints: Qt.ImhDigitsOnly
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
                     backgroundColor: "#FFFFFF"
                     textColor: "#111827"
                     borderColor: "#E5E7EB"
@@ -409,119 +405,126 @@ Item {
                     errorColor: "#DC2626"
                 }
 
-                Label { id: commissionError; visible: text.length > 0; text: ""; color: "#DC2626"; font.pixelSize: 11 }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                Label { text: qsTr("Platform booking fee (MK)"); font.pixelSize: 12; font.bold: true; color: "#1F2937" }
-
-                AppTextInput {
-                    id: bookingFeeInput
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 44
-                    fieldHeight: 44
-                    label: ""
-                    placeholder: ""
-                    text: String(AppSettings.bookingFee())
-                    fontPixelSize: 13
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    backgroundColor: "#FFFFFF"
-                    textColor: "#111827"
-                    borderColor: "#E5E7EB"
-                    focusColor: "#2563EB"
-                    errorColor: "#DC2626"
-                }
+                Label { id: platformPercentageError; visible: text.length > 0; text: ""; color: "#DC2626"; font.pixelSize: 11 }
 
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("The flat amount a client pays to book any property. Applies to every listing; the owning agent still earns commission separately.")
+                    text: qsTr("Landlord %1%  ·  Agent %2%")
+                          .arg(Number(commissionDialog.partnerShare).toFixed(1))
+                          .arg(Number(commissionDialog.partnerShare).toFixed(1))
                     color: root.mutedColor
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     wrapMode: Text.WordWrap
                 }
 
-                Label { id: bookingFeeError; visible: text.length > 0; text: ""; color: "#DC2626"; font.pixelSize: 11 }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 10
-
-                Button {
-                    id: commissionCancelButton
+                ColumnLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 42
-                    text: qsTr("Cancel")
+                    spacing: 4
 
-                    contentItem: Label {
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: commissionCancelButton.text
-                        color: "#6B7280"
-                        font.pixelSize: 13
-                        font.bold: true
+                    Label { text: qsTr("Platform booking fee (MK)"); font.pixelSize: 12; font.bold: true; color: "#1F2937" }
+
+                    AppTextInput {
+                        id: bookingFeeInput
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 44
+                        fieldHeight: 44
+                        label: ""
+                        placeholder: ""
+                        text: String(AppSettings.bookingFee())
+                        fontPixelSize: 13
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        backgroundColor: "#FFFFFF"
+                        textColor: "#111827"
+                        borderColor: "#E5E7EB"
+                        focusColor: "#2563EB"
+                        errorColor: "#DC2626"
                     }
 
-                    background: Rectangle {
-                        radius: 8
-                        color: commissionCancelButton.down ? "#F3F4F6" : "#FFFFFF"
-                        border.color: "#E5E7EB"
+                    Label {
+                        Layout.fillWidth: true
+                        text: qsTr("The flat amount a client pays to book any property. The platform share and the landlord/agent split apply to the amount actually collected.")
+                        color: root.mutedColor
+                        font.pixelSize: 10
+                        wrapMode: Text.WordWrap
                     }
 
-                    onClicked: commissionDialog.reject()
+                    Label { id: bookingFeeError; visible: text.length > 0; text: ""; color: "#DC2626"; font.pixelSize: 11 }
                 }
 
-                Button {
-                    id: commissionSaveButton
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 42
-                    text: qsTr("Apply to all")
+                    spacing: 10
 
-                    contentItem: Label {
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: commissionSaveButton.text
-                        color: "#FFFFFF"
-                        font.pixelSize: 13
-                        font.bold: true
+                    Button {
+                        id: commissionCancelButton
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 42
+                        text: qsTr("Cancel")
+
+                        contentItem: Label {
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: commissionCancelButton.text
+                            color: "#6B7280"
+                            font.pixelSize: 13
+                            font.bold: true
+                        }
+
+                        background: Rectangle {
+                            radius: 8
+                            color: commissionCancelButton.down ? "#F3F4F6" : "#FFFFFF"
+                            border.color: "#E5E7EB"
+                        }
+
+                        onClicked: commissionDialog.reject()
                     }
 
-                    background: Rectangle {
-                        radius: 8
-                        color: commissionSaveButton.down ? "#B45309" : root.warningColor
-                    }
+                    Button {
+                        id: commissionSaveButton
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 42
+                        text: qsTr("Save")
 
-                    onClicked: {
-                        var rate = parseFloat(commissionRateInput.text)
-                        if (isNaN(rate) || rate < 0 || rate > 100) {
-                            commissionError.text = qsTr("Commission must be between 0 and 100")
-                            return
+                        contentItem: Label {
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: commissionSaveButton.text
+                            color: "#FFFFFF"
+                            font.pixelSize: 13
+                            font.bold: true
                         }
-                        var fee = parseFloat(bookingFeeInput.text)
-                        if (isNaN(fee) || fee < 0) {
-                            bookingFeeError.text = qsTr("Booking fee must be zero or more")
-                            return
+
+                        background: Rectangle {
+                            radius: 8
+                            color: commissionSaveButton.down ? "#B45309" : root.warningColor
                         }
-                        commissionError.text = ""
-                        bookingFeeError.text = ""
-                        root.agentsModel.setAllCommission(Math.round(rate))
-                        AppSettings.setBookingFee(fee)
-                        AppSettings.setPlatformCommissionRate(rate)
-                        // Persist the platform settings so every device picks
-                        // them up on startup, not just this one.
-                        SettingsController.updatePlatformSettings(fee, rate)
-                        commissionDialog.accept()
+
+                        onClicked: {
+                            var pct = parseFloat(platformPercentageInput.text)
+                            if (isNaN(pct) || pct < 0 || pct > 100) {
+                                platformPercentageError.text = qsTr("Platform share must be between 0 and 100")
+                                return
+                            }
+                            var fee = parseFloat(bookingFeeInput.text)
+                            if (isNaN(fee) || fee < 0) {
+                                bookingFeeError.text = qsTr("Booking fee must be zero or more")
+                                return
+                            }
+                            platformPercentageError.text = ""
+                            bookingFeeError.text = ""
+                            var partnerPct = (100 - pct) / 2
+                            AppSettings.setPlatformPercentage(pct)
+                            AppSettings.setLandlordPercentage(partnerPct)
+                            AppSettings.setAgentPercentage(partnerPct)
+                            AppSettings.setBookingFee(fee)
+                            // Persist to the API so every device and the
+                            // server-side payout split use the same values.
+                            SettingsController.updatePlatformSettings(fee, pct)
+                            commissionDialog.accept()
+                        }
                     }
                 }
             }
-        }
-
-        background: Rectangle {
-            radius: 14
-            color: "#FFFFFF"
         }
     }
 }

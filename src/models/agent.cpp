@@ -2,7 +2,6 @@
 
 Agent::Agent(const QString& employeeId,
              const QString& assignedArea,
-             const double& commissionRate,
              const bool& isActive,
              const QString& firstName,
              const QString& lastName,
@@ -13,7 +12,6 @@ Agent::Agent(const QString& employeeId,
     :User(employeeId,firstName,lastName,email,phone,createdAt)
     ,m_employeeId(employeeId)
     ,m_assignedArea(assignedArea)
-    ,m_commissionRate(commissionRate)
     ,m_isActive(isActive)
 {
     emit agentProfileCreated();
@@ -34,17 +32,6 @@ void Agent::setAssignedArea(const QString &assignedArea)
 {
     m_assignedArea = assignedArea;
     emit assignedAreaChanged();
-}
-
-double Agent::getCommissionRate() const
-{
-    return m_commissionRate;
-}
-
-void Agent::setCommissionRate(double commissionRate)
-{
-    m_commissionRate = commissionRate;
-    emit commissionRateChanged();
 }
 
 bool Agent::getIsActive() const

@@ -10,11 +10,11 @@ public:
     explicit SettingsRepositoryImpl(QObject *parent = nullptr);
 
     void fetchPlatformSettings() override;
-    void updatePlatformSettings(double bookingFee, double commissionRate) override;
+    void updatePlatformSettings(double bookingFee, double platformPercentage) override;
 
 signals:
-    void platformSettingsLoaded(double bookingFee, double commissionRate);
-    void platformSettingsUpdated(double bookingFee, double commissionRate);
+    void platformSettingsLoaded(double bookingFee, double platformPercentage);
+    void platformSettingsUpdated(double bookingFee, double platformPercentage);
     void settingsError(const QString& error);
 };
 

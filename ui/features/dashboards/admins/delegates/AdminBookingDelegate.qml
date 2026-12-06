@@ -20,7 +20,10 @@ Rectangle {
     property string roomId: ""
     property string bookingDate: ""
     property real amount: 0
-    property real commissionAmount: 0
+    // The agent's share of the collected booking amount: the admin-set platform
+    // share is subtracted and the remainder is split equally between landlord and
+    // agent at settlement. Computed by the page from the live platform share.
+    property real agentShare: 0
     property string status: ""
 
     // Set while this specific row has a confirm/cancel request in flight, so
@@ -66,7 +69,7 @@ Rectangle {
             roomId: root.roomId,
             bookingDate: root.bookingDate,
             amount: root.amount,
-            commissionAmount: root.commissionAmount,
+            agentShare: root.agentShare,
             status: root.status,
             clientName: root.clientName,
             clientPhone: root.clientPhone,
@@ -174,10 +177,10 @@ Rectangle {
                 Layout.fillWidth: true
                 text: {
                     var date = root.bookingDate.length > 0 ? root.bookingDate : qsTr("No date")
-                    var commission = root.commissionAmount > 0
-                        ? qsTr("  ·  Commission %1").arg(Utils.formatCurrency(root.commissionAmount))
+                    var agentShare = root.agentShare > 0
+                        ? qsTr("  ·  Agent share %1").arg(Utils.formatCurrency(root.agentShare))
                         : ""
-                    return qsTr("Booked %1%2").arg(date).arg(commission)
+                    return qsTr("Booked %1%2").arg(date).arg(agentShare)
                 }
                 color: "#6B7280"
                 font.pixelSize: 11

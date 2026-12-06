@@ -117,7 +117,7 @@ Item {
                         Label {
                             id: rateLabel
                             anchors.centerIn: parent
-                            text: qsTr("Commission %1%").arg(Number(root.dashboardModel.commissionRate).toFixed(0))
+                            text: qsTr("Your share %1%").arg(Number(root.dashboardModel.agentSharePercentage).toFixed(1))
                             color: "#FFFFFF"
                             font.pixelSize: 11
                             font.bold: true
@@ -224,7 +224,7 @@ Item {
             StatCard {
                 Layout.fillWidth: true
                 lableFontSize: 16
-                label: qsTr("Commission earned")
+                label: qsTr("Agent share earned")
                 valueText: Utils.formatCurrency(root.dashboardModel.commissionEarned)
                 accentColor: root.successColor
             }

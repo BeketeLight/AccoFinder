@@ -52,7 +52,7 @@ Item {
             pollTimer.stop();
             paymentScreenId.phase = "done";
             NavUtils.NavigationUtils.pop({
-                bookingId: root.bookingId,
+                bookingId: paymentScreenId.bookingId,
                 paymentId: payment ? payment.id : "",
                 succeeded: payment && payment.status === 2,
                 bookingConfirmed: payment ? payment.bookingConfirmed : false
@@ -66,7 +66,7 @@ Item {
         function onPaymentError(error) {
             pollTimer.stop();
             paymentScreenId.phase = "done";
-            UtilsModule.NavigationUtils.pop({
+            NavUtils.NavigationUtils.pop({
                 bookingId: paymentScreenId.bookingId,
                 succeeded: false
             });

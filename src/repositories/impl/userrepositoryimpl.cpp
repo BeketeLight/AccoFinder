@@ -44,8 +44,6 @@ void UserRepositoryImpl::signIn(
                 QString userPhone = data["phone"].toString();
                 QString residentialAddress = data["residentialAddress"].toString();
                 QString role = data["role"].toString();
-                double commissionRate = data["commissionRate"].isDouble()
-                    ? data["commissionRate"].toDouble() : 0.0;
 
                 // Parse tokens
                 QString accessToken = data["accessToken"].toString();
@@ -78,7 +76,6 @@ void UserRepositoryImpl::signIn(
                 AppSettings::instance().setPhone(userPhone);
                 AppSettings::instance().setPreferredLocation(residentialAddress);
                 AppSettings::instance().setFilterLocation(residentialAddress);
-                AppSettings::instance().setCommissionRate(commissionRate);
                 AppSettings::instance().setBankName(bankName);
                 AppSettings::instance().setBankAccountNumber(bankAccountNumber);
                 AppSettings::instance().setPaymentMethod(

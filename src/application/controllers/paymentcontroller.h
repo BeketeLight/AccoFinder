@@ -69,9 +69,9 @@ public:
      */
     Q_INVOKABLE void getPaymentStatus(const QString& id);
 
-    // ---- New: refresh list for a user and for a booking ----
-    // Backend: GET /payments/user/:userId  (returns most recent payment)
-    // The app fetches one at a time; we accumulate into the list model.
+    // ---- Refresh the payment history list and a single booking's payment ----
+    // Backend: GET /payments (paginated, role-scoped) and
+    // GET /payments/booking/:bookingId (latest payment for one booking).
     Q_INVOKABLE void refreshForUser(const QString& userId);
     Q_INVOKABLE void refreshForBooking(const QString& bookingId);
 
@@ -105,7 +105,6 @@ signals:
     void paymentLoaded(Payment* payment);
     void paymentsLoaded(const QList<Payment*>& payments);
     void paymentCancelled(Payment* payment);
-    void paymentRefunded(Payment* payment);
     void paymentError(const QString& error);
     void isLoadingChanged(bool isLoading);
     void paymentCountChanged(int count);
@@ -120,6 +119,7 @@ signals:
 
 private:
     void setLoading(bool loading);
+    QVariantMap paymentRow(Payment* payment) const;
     PaymentGatewayImpl* m_paymentRepo;
     PaymentsListModel* m_listModel = nullptr;
     bool m_isLoading = false;

@@ -36,7 +36,9 @@ Item {
     property string paymentDate: ""
     property string bookingDate: ""
     property real price: 0.0
-    property real commission: 0.0
+    // The agent's share of the collected booking amount (platform share already
+    // deducted; landlord/agent split the remainder equally).
+    property real agentShare: 0.0
     property int guestCount: 0
     property int tick: 0
 
@@ -146,7 +148,8 @@ Item {
         PaymentSummaryCard{
             roomPrice: Formator.formatCurrency(root.price)
             totalAmount: Formator.formatCurrency(root.price)
-            commission: Formator.formatCurrency(root.commission)
+            commission: Formator.formatCurrency(root.agentShare)
+            shareLabel: qsTr("Agent share")
             customIconHeight: 14
             customIconWidth: 14
         }

@@ -95,14 +95,12 @@ BookingRepositoryImpl::BookingRepositoryImpl(QObject *parent)
 void BookingRepositoryImpl::createBooking(
     const QString& bookableItemId,
     const QString& clientId,
-    double amount,
-    double commissionAmount)
+    double amount)
 {
     QJsonObject payload;
     payload["bookableItemId"]   = bookableItemId;
     payload["clientId"] = clientId;
     payload["amount"] = amount;
-    payload["commissionAmount"]= commissionAmount;
 
     APIClient::instance().post(
         "/bookings/",

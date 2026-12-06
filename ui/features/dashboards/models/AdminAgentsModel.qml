@@ -8,18 +8,14 @@ Item {
     readonly property alias agentsModel: agentsModelId
 
     property int activeAgents: 0
-    property real averageCommission: 0
 
     function refresh() {
         var active = 0
-        var totalRate = 0
         for (var i = 0; i < agentsModelId.count; i++) {
             var a = agentsModelId.get(i)
             if (a.active) active++
-            totalRate += a.commissionRate
         }
         root.activeAgents = active
-        root.averageCommission = agentsModelId.count > 0 ? totalRate / agentsModelId.count : 0
     }
 
     function nextAgentId() {
@@ -31,20 +27,15 @@ Item {
                                 payload.lastName || "",
                                 payload.email || "",
                                 payload.phone || "",
-                                payload.area || "",
-                                payload.commissionRate || 0)
+                                payload.area || "")
     }
 
     function updateAgent(agentId, updates) {
         if (updates.active !== undefined) {
             AgentViewModel.setActive(agentId, updates.active)
         } else {
-            AgentViewModel.updateAgent(agentId, updates.area || "", updates.commissionRate || 0)
+            AgentViewModel.updateAgent(agentId, updates.area || "")
         }
-    }
-
-    function setAllCommission(commissionRate) {
-        AgentViewModel.setAllAgentsCommission(commissionRate)
     }
 
     function findAgent(agentId) {
@@ -64,7 +55,7 @@ Item {
             agentsModelId.append({
                 agentId: item.agentId, name: item.name, email: item.email,
                 phone: item.phone, area: item.area,
-                commissionRate: item.commissionRate, active: item.active
+                active: item.active
             })
         }
         root.refresh()

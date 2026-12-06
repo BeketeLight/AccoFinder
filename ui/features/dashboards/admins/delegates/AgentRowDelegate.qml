@@ -10,7 +10,6 @@ Rectangle {
     property string email: ""
     property string phone: ""
     property string area: ""
-    property var commissionRate: 0
     property bool active: false
 
     property color primaryColor: "#2563EB"
@@ -107,22 +106,6 @@ Rectangle {
                     anchors.centerIn: parent
                     text: qsTr("Area: %1").arg(root.area)
                     color: "#374151"
-                    font.pixelSize: 10
-                    font.bold: true
-                }
-            }
-
-            Rectangle {
-                implicitHeight: 22
-                implicitWidth: rateChipLabel.implicitWidth + 16
-                radius: 11
-                color: "#FEF3C7"
-
-                Label {
-                    id: rateChipLabel
-                    anchors.centerIn: parent
-                    text: qsTr("%1% commission").arg(root.commissionRate)
-                    color: "#92400E"
                     font.pixelSize: 10
                     font.bold: true
                 }

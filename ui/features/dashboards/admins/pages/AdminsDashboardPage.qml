@@ -252,8 +252,8 @@ Item {
                 Layout.preferredHeight: 100
                 lableFontSize: 18
                 Layout.fillWidth: true
-                label: qsTr("Platform commission")
-                valueText: Utils.formatCurrency(root.dashboardModel.platformCommission)
+                label: qsTr("Platform revenue")
+                valueText: Utils.formatCurrency(root.dashboardModel.platformRevenue)
                 accentColor: root.warningColor
                 actionHint: qsTr("Oversight")
                 clickable: true

@@ -24,7 +24,8 @@ public:
     virtual void fetchOperators() = 0;
 
     virtual void getPaymentById(const QString& id) =0;
-    //virtual void getAllPayments() =0;
+    virtual void getPaymentByBooking(const QString& bookingId) =0;
+    virtual void getAllPayments() =0;
     //virtual void callWebHook() = 0;
     virtual void cancelPayment(const QString& id, 
                        const QString& bookingId, 

@@ -34,8 +34,10 @@ Rectangle {
     property string clientEmail: model.clientEmail ?? ""
 
     property double baseAmount: model.amount ?? 0.0
-    property double serviceFee: model.commissionAmount ?? 0.0
-    property double totalAmount: baseAmount + serviceFee
+    // The client pays the booking fee in full; the platform and partners split
+    // the collected amount server-side, so no extra service fee is added here.
+    property double serviceFee: 0
+    property double totalAmount: baseAmount
     //colors
     property color primaryColor: "#2563EB"
     property color secondaryColor: "#22C55E"

@@ -26,16 +26,16 @@ BookingViewModel::BookingViewModel(QObject *parent)
             this, &BookingViewModel::onBookingError);
 }
 
-void BookingViewModel::createBooking(const QString& roomId, double amount, double commissionAmount)
+void BookingViewModel::createBooking(const QString& roomId, double amount)
 {
     if (m_bookingController)
-        m_bookingController->createBooking(roomId, amount, commissionAmount);
+        m_bookingController->createBooking(roomId, amount);
 }
 
-void BookingViewModel::createPropertyBooking(const QString& propertyId, double amount, double commissionAmount)
+void BookingViewModel::createPropertyBooking(const QString& propertyId, double amount)
 {
     if (m_bookingController)
-        m_bookingController->createPropertyBooking(propertyId, amount, commissionAmount);
+        m_bookingController->createPropertyBooking(propertyId, amount);
 }
 
 void BookingViewModel::fetchBookings()

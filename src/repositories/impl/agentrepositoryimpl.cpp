@@ -23,7 +23,6 @@ void AgentRepositoryImpl::getAgents()
                     Agent* agent = new Agent(
                         obj["employeeId"].toString(),
                         obj["assignedArea"].toString(),
-                        obj["commissionRate"].toDouble(),
                         obj["isActive"].toBool(),
                         obj["firstName"].toString(),
                         obj["lastName"].toString(),
@@ -53,7 +52,6 @@ void AgentRepositoryImpl::getAgentById(const QString &agentId)
                 Agent* agent = new Agent(
                     obj["employeeId"].toString(),
                     obj["assignedArea"].toString(),
-                    obj["commissionRate"].toDouble(),
                     obj["isActive"].toBool(),
                     obj["firstName"].toString(),
                     obj["lastName"].toString(),
@@ -70,11 +68,10 @@ void AgentRepositoryImpl::getAgentById(const QString &agentId)
     );
 }
 
-void AgentRepositoryImpl::updateAgent(const QString &agentId, const QString &area, double commissionRate)
+void AgentRepositoryImpl::updateAgent(const QString &agentId, const QString &area)
 {
     QJsonObject payload;
     if (!area.isEmpty()) payload["assignedArea"] = area;
-    if (commissionRate > 0) payload["commissionRate"] = commissionRate;
 
     APIClient::instance().patch(
         "/agents/" + agentId,
@@ -86,7 +83,6 @@ void AgentRepositoryImpl::updateAgent(const QString &agentId, const QString &are
                 Agent* agent = new Agent(
                     obj["employeeId"].toString(),
                     obj["assignedArea"].toString(),
-                    obj["commissionRate"].toDouble(),
                     obj["isActive"].toBool(),
                     obj["firstName"].toString(),
                     obj["lastName"].toString(),
@@ -118,7 +114,6 @@ void AgentRepositoryImpl::setAgentActive(const QString &agentId, bool active)
                 Agent* agent = new Agent(
                     obj["employeeId"].toString(),
                     obj["assignedArea"].toString(),
-                    obj["commissionRate"].toDouble(),
                     obj["isActive"].toBool(),
                     obj["firstName"].toString(),
                     obj["lastName"].toString(),
@@ -128,61 +123,6 @@ void AgentRepositoryImpl::setAgentActive(const QString &agentId, bool active)
                     this
                 );
                 emit agentUpdated(agent);
-            } else {
-                emit agentError(response.value("message").toString());
-            }
-        }, false
-    );
-}
-
-void AgentRepositoryImpl::getMyCommission()
-{
-    // Fetch the signed-in user's own profile so the commission rate, phone and
-    // residential area always reflect the record stored in the backend (the
-    // values may have changed mid-session, and phone/area are never persisted
-    // at login). The profile page and dashboard hero read from AppSettings.
-    APIClient::instance().get(
-        "/users/me/profile",
-        [this](bool success, const QJsonObject& response)
-        {
-            double rate = 0.0;
-            if (success) {
-                const QJsonObject obj = response.value("data").toObject();
-                if (obj.value("commissionRate").isDouble()
-                    || obj.value("commissionRate").isString()) {
-                    rate = obj.value("commissionRate").toDouble();
-                }
-
-                const QString phone = obj.value("phone").toString();
-                if (!phone.isEmpty())
-                    AppSettings::instance().setPhone(phone);
-
-                // The area an agent provides at signup lives in
-                // residentialAddress (we never assign an area to an agent).
-                const QString area = obj.value("residentialAddress").toString();
-                if (!area.isEmpty())
-                    AppSettings::instance().setPreferredLocation(area);
-            }
-            AppSettings::instance().setCommissionRate(rate);
-            emit myCommissionUpdated(rate);
-        }, false
-    );
-}
-
-void AgentRepositoryImpl::setAllAgentsCommission(double commissionRate)
-{
-    QJsonObject payload;
-    payload["commissionRate"] = commissionRate;
-
-    // Refetch the full agent list after applying the bulk update so the UI
-    // reflects the new rate on every agent.
-    APIClient::instance().patch(
-        "/agents/commission",
-        payload,
-        [this](bool success, const QJsonObject& response)
-        {
-            if (success) {
-                getAgents();
             } else {
                 emit agentError(response.value("message").toString());
             }
@@ -204,7 +144,7 @@ void AgentRepositoryImpl::getAgentApplications()
                     Agent* agent = new Agent(
                         obj["applicationId"].toString(),
                         obj["preferredArea"].toString(),
-                        0, false,
+                        false,
                         obj["firstName"].toString(),
                         obj["lastName"].toString(),
                         obj["email"].toString(),

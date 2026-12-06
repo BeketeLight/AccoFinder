@@ -17,11 +17,10 @@ Item {
     PaymentsHistoryPage {
         anchors.fill: parent
         paymentsListModel: paymentsModel.paymentsModel
-        onRefreshRequested: PaymentController.refreshForUser(AppSettings.userId)
+        onRefreshRequested: PaymentController.getAllPayments()
     }
 
     Component.onCompleted: {
-        if (AppSettings && AppSettings.userId)
-            PaymentController.refreshForUser(AppSettings.userId);
+        PaymentController.getAllPayments();
     }
 }

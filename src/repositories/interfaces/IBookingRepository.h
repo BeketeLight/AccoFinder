@@ -13,8 +13,7 @@ public:
     virtual void createBooking(
         const QString& bookableItemId,
         const QString& clientId,
-        double amount,
-        double commissionAmount) = 0;
+        double amount) = 0;
 
     virtual void getBooking() = 0;
     virtual void getBookingById(const QString& id) = 0;

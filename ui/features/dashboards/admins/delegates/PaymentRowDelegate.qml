@@ -24,6 +24,9 @@ Rectangle {
     function statusVariant(status) {
         if (status === "Completed" || status === "Paid" || status === "Settled" || status === "Success") return "success"
         if (status === "Pending" || status === "Due" || status === "Initiated") return "warning"
+        // Refunded is a terminal, non-failure outcome (funds returned), so it
+        // renders neutral rather than as a failure.
+        if (status === "Refunded") return "neutral"
         return "danger"
     }
 

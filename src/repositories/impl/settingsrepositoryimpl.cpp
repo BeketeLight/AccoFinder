@@ -22,17 +22,17 @@ void SettingsRepositoryImpl::fetchPlatformSettings()
 
             const QJsonObject data = response.value("data").toObject();
             emit platformSettingsLoaded(data.value("bookingFee").toDouble(),
-                                        data.value("commissionRate").toDouble());
+                                        data.value("platformPercentage").toDouble(3.0));
         },
         true
     );
 }
 
-void SettingsRepositoryImpl::updatePlatformSettings(double bookingFee, double commissionRate)
+void SettingsRepositoryImpl::updatePlatformSettings(double bookingFee, double platformPercentage)
 {
     QJsonObject payload;
     payload["bookingFee"] = bookingFee;
-    payload["commissionRate"] = commissionRate;
+    payload["platformPercentage"] = platformPercentage;
 
     APIClient::instance().put(
         "/settings/platform",
@@ -46,7 +46,7 @@ void SettingsRepositoryImpl::updatePlatformSettings(double bookingFee, double co
 
             const QJsonObject data = response.value("data").toObject();
             emit platformSettingsUpdated(data.value("bookingFee").toDouble(),
-                                         data.value("commissionRate").toDouble());
+                                         data.value("platformPercentage").toDouble(3.0));
         },
         false
     );

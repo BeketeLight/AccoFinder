@@ -62,7 +62,7 @@ Rectangle {
 
         Label {
             Layout.fillWidth: true
-            text: qsTr("%1 bookings in %2 · %3% rate").arg(root.bookings).arg(root.area).arg(root.rate)
+            text: qsTr("%1 bookings in %2 · agent share %3%").arg(root.bookings).arg(root.area).arg(root.rate)
             color: root.mutedColor
             font.pixelSize: 11
         }

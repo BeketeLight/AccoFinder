@@ -20,8 +20,11 @@ Rectangle {
     signal releaseRequested(var landlord, var paymentId, var bookingId, var landlordId)
 
     function statusVariant(status) {
+        // Payout lifecycle (backend Payment.payouts entries): Pending ->
+        // Processing -> Paid | Failed. "Processing" is an in-flight state and
+        // must not render as a failure.
         if (status === "Completed" || status === "Paid" || status === "Settled") return "success"
-        if (status === "Pending" || status === "Due") return "warning"
+        if (status === "Pending" || status === "Due" || status === "Processing") return "warning"
         return "danger"
     }
 

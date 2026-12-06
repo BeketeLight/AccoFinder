@@ -105,7 +105,10 @@ Item {
             status: row.status || "",
             bookingDate: row.bookingDate || "",
             price: Number(row.amount) || 0,
-            commission: Number(row.commissionAmount) || 0,
+            // The agent earning is the equal remainder after the admin-set
+            // platform share; compute it from the live split settings rather
+            // than the retired per-booking commission value.
+            agentShare: (Number(row.amount) || 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
 
             clientName: row.clientName || "",
             clientPhone: row.clientPhone || "",
@@ -268,7 +271,7 @@ Item {
                 roomId: model.roomId
                 bookingDate: model.bookingDate
                 amount: model.amount
-                commissionAmount: model.commissionAmount
+                agentShare: Number(model.amount) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100)
                 status: model.status
                 busy: root.bookingsModel.busyBookingId === model.bookingId
 

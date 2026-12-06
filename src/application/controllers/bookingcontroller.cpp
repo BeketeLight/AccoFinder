@@ -57,8 +57,7 @@ void BookingController::setLoading(bool loading)
 }
 
 void BookingController::createBooking(const QString& roomId,
-                                      double amount,
-                                      double commissionAmount)
+                                      double amount)
 {
     // Pull client id from AppSettings (single source of truth)
     const QString clientId = AppSettings::instance().userId();
@@ -77,21 +76,15 @@ void BookingController::createBooking(const QString& roomId,
         return;
     }
 
-    if (!commissionAmount) {
-        emit bookingError("Invalid commissionAmount");
-        return;
-    }
     m_pendingKind = QStringLiteral("room");
     setLoading(true);
     m_bookingRepository->createBooking(roomId,
                                        clientId,
-                                       amount,
-                                       commissionAmount);
+                                       amount);
 }
 
 void BookingController::createPropertyBooking(const QString& propertyId,
-                                              double amount,
-                                              double commissionAmount)
+                                              double amount)
 {
     const QString clientId = AppSettings::instance().userId();
     if (propertyId.isEmpty()) {
@@ -106,16 +99,11 @@ void BookingController::createPropertyBooking(const QString& propertyId,
         emit propertyBookingError("Invalid amount");
         return;
     }
-    if (!commissionAmount) {
-        emit propertyBookingError("Invalid commissionAmount");
-        return;
-    }
     m_pendingKind = QStringLiteral("property");
     setLoading(true);
     m_bookingRepository->createBooking(propertyId,
                                        clientId,
-                                       amount,
-                                       commissionAmount);
+                                       amount);
 }
 
 void BookingController::fetchBookings()

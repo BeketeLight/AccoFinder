@@ -87,6 +87,18 @@ Page {
             onPayNowRequested: function(bId, amt, expiresAt) {
                 NavUtils.navigateToPayments(bId, amt, expiresAt)
             }
+
+            onDisputeRequested: {
+                NavUtils.navigateToRaiseDispute({
+                    bookingId: root.bookingId,
+                    propertyImage: root.propertyImage,
+                    propertyLocation: root.propertyLocation,
+                    houseName: root.houseName,
+                    hostName: root.hostName,
+                    status: root.status,
+                    bookingDate: root.bookingDate
+                })
+            }
         }
     }
 }

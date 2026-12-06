@@ -19,7 +19,7 @@ Rectangle {
 
     readonly property string variant: {
         if (root.status === "Resolved") return "success"
-        if (root.status === "In review") return "warning"
+        if (root.status === "Rejected") return "neutral"
         if (root.status === "Open") return "danger"
         return "neutral"
     }
@@ -118,7 +118,7 @@ Rectangle {
 
         Button {
             id: reviewButton
-            visible: root.status === "Open" || root.status === "In review"
+            visible: root.status === "Open"
             Layout.preferredHeight: 30
             padding: 0
             text: qsTr("Review")

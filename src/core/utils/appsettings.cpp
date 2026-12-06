@@ -259,15 +259,6 @@ QString AppSettings::assignedArea() const
     return m_settings.value("agent/assignedArea").toString();
 }
 
-void AppSettings::setCommissionRate(double value)
-{
-    m_settings.setValue("agent/commissionRate", value);
-}
-double AppSettings::commissionRate() const
-{
-    return m_settings.value("agent/commissionRate", 0.0).toDouble();
-}
-
 // PLATFORM
 
 void AppSettings::setBookingFee(double value)
@@ -282,16 +273,43 @@ double AppSettings::bookingFee() const
     return m_settings.value("platform/bookingFee", 0.0).toDouble();
 }
 
-void AppSettings::setPlatformCommissionRate(double value)
+// PLATFORM REVENUE SPLIT (of total collected P)
+// The platform percentage is admin-controlled; the landlord and agent always
+// receive the equal remainder.
+void AppSettings::setPlatformPercentage(double value)
 {
-    if (qFuzzyCompare(platformCommissionRate() + 1.0, value + 1.0))
+    if (qFuzzyCompare(platformPercentage() + 1.0, value + 1.0))
         return;
-    m_settings.setValue("platform/commissionRate", value);
-    emit platformCommissionRateChanged();
+    m_settings.setValue("platform/platformPercentage", value);
+    emit platformPercentageChanged();
 }
-double AppSettings::platformCommissionRate() const
+double AppSettings::platformPercentage() const
 {
-    return m_settings.value("platform/commissionRate", 10.0).toDouble();
+    return m_settings.value("platform/platformPercentage", 3.0).toDouble();
+}
+
+void AppSettings::setLandlordPercentage(double value)
+{
+    if (qFuzzyCompare(landlordPercentage() + 1.0, value + 1.0))
+        return;
+    m_settings.setValue("platform/landlordPercentage", value);
+    emit landlordPercentageChanged();
+}
+double AppSettings::landlordPercentage() const
+{
+    return m_settings.value("platform/landlordPercentage", 48.5).toDouble();
+}
+
+void AppSettings::setAgentPercentage(double value)
+{
+    if (qFuzzyCompare(agentPercentage() + 1.0, value + 1.0))
+        return;
+    m_settings.setValue("platform/agentPercentage", value);
+    emit agentPercentageChanged();
+}
+double AppSettings::agentPercentage() const
+{
+    return m_settings.value("platform/agentPercentage", 48.5).toDouble();
 }
 
 void AppSettings::setAgentActive(bool value)

@@ -11,6 +11,10 @@ Rectangle {
     property int customIconWidth: 12
     property string roomPrice: "0"
     property string   totalAmount: ""
+    // What partner actually earned from this booking (the admin-set platform
+    // share is taken out, the remainder goes to the landlord and agent). The
+    // client always pays the booking fee in full, so no commission is added.
+    property string shareLabel: "Agent share"
     property string commission: ""
 
     Layout.fillWidth: true
@@ -59,7 +63,7 @@ Rectangle {
                 RowLayout {
                     visible: paymentCard.commission !== "" && paymentCard.commission !== "0"
                     Layout.fillWidth: true
-                    Text { text: "Agent Commission"; font.pixelSize: 12; color: "#64748B" }
+                    Text { text: paymentCard.shareLabel; font.pixelSize: 12; color: "#64748B" }
                     Item { Layout.fillWidth: true }
                     Text { text: paymentCard.commission; font.pixelSize: 12; font.bold: true; color: "#16A34A" } // Green accent for commission
                 }

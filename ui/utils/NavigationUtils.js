@@ -235,7 +235,6 @@ function navigateToBookingsDetailsOwneByAgent(data){
     data = data || {}
         var price = Number(data.price !== null ? data.price
                         : (data.amount !== null ? data.amount : 0))
-        var commission = Number(data.commission !== null ? data.commission : 0)
     push("../features/bookings/pages/AgentBookingsDetailsPage.qml", {
             bookingId: data.bookingId || "",
             status: data.status || "",
@@ -250,7 +249,9 @@ function navigateToBookingsDetailsOwneByAgent(data){
             clientInitial: data.clientInitial || "B" ,
             checkIn: data.checkIn || data.bookingDate || data.dateRange || "",
             price: price,
-            commission: commission,
+            agentShare: Number(data.agentShare || 0) > 0
+                ? Number(data.agentShare)
+                : price * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
             landlord: data.landlord || "",
             landlordInitials: data.landlordInitials || "" ,
             landlordPhone: data.landlordPhone || ""
@@ -274,7 +275,9 @@ function navigateToBookingDetailsForAdmin(data){
         landlordPhone: data.landlordPhone,
         bookingDate: data.bookingDate ?? "",
         price: data.price, //? model.amount.toString() : "0",
-        commission: data.commission,
+        agentShare: Number(data.agentShare || 0) > 0
+            ? Number(data.agentShare)
+            : Number(data.price || 0) * (((100 - Number(AppSettings.platformPercentage())) / 2) / 100),
         propertyLocation: data.propertyLocation || "",
         roomType: data.roomType || "",
         //roomId: data.roomId || ""
@@ -285,17 +288,21 @@ function navigateToBookingDetailsForAdmin(data){
     });
 }
 
-// function navigateToRaiseDispute(payload){
-//     push("../features/disputes/pages/CreateDisputePage.qml", {
-//         bookingId: payload.bookingId,
-//         bookingDate: payload.bookingDate,
-//         propertyImage: payload.propertyImage,
-//         propertyLocation: payload.propertyLocation,
-//         houseName: payload.houseName,
-//         price: payload.price,
-//         hostName: payload.hostName
-//     })
-// }
+// Reachable from a client's booking details ("Report a problem"). Carries the
+// booking context so the form can show what the dispute is about, and so the
+// API receives the booking id the dispute is raised against.
+function navigateToRaiseDispute(payload){
+    payload = payload || {}
+    push("../features/disputes/screens/CreateDisputeScreen.qml", {
+        bookingId: payload.bookingId || "",
+        propertyImage: payload.propertyImage || "",
+        propertyLocation: payload.propertyLocation || "",
+        houseName: payload.houseName || "",
+        hostName: payload.hostName || "",
+        status: payload.status || "",
+        bookingDate: payload.bookingDate || ""
+    })
+}
 
 var Navigation = {
     init: init,
@@ -320,6 +327,9 @@ var Navigation = {
     navigateToPayments: navigateToPayments,
     navigateToPaymentStatus:  navigateToPaymentStatus,
     navigateToBookingDetails: navigateToBookingDetails,
+    navigateToBookingsDetailsClient: navigateToBookingsDetailsClient,
+    navigateToDisputes: navigateToDisputes,
+    navigateToRaiseDispute: navigateToRaiseDispute,
    // navigateToBookingsDetails: navigateToBookingsDetails,
     navigateToBookingsDetailsOwneByAgent: navigateToBookingsDetailsOwneByAgent
 }

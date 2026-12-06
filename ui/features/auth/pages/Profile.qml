@@ -64,13 +64,11 @@ Page {
             return;
         }
 
-        // Keep the agent's own commission rate in sync with the backend so the
-        // profile shows the value actually stored in the user's record. This is
-        // an agent-only call — clients have no URL and must not hit it.
-        var role = String(AppSettings.userType()).toUpperCase()
-        if (role === "AGENT" || role === "ADMIN" || role === "SUPER_ADMIN")
-            AgentViewModel.getMyCommission();
+        // Revenue share is platform-wide (admin-set) and mirrored through
+        // AppSettings, so no per-agent fetch is needed here. Clients have no URL
+        // and must not hit agent endpoints.
         loadProfile();
+
         // Also pull the latest bank/payment details from the backend (they may
         // differ from the locally cached values, e.g. when changed on another
         // device). This fires once; refreshProfile() can be called again later.
@@ -91,12 +89,6 @@ Page {
             }
         }
         function onProfileFetchFailed(error) { /* keep cached values */ }
-    }
-
-    Connections {
-        target: AgentViewModel
-        enabled: root.pageActive
-        function onMyCommissionUpdated() { root.refreshCommission() }
     }
 
     Flickable {
@@ -342,21 +334,21 @@ Page {
             }
 
             ProfileSection {
-                title: "Commission"
+                title: "Revenue share"
                 visible: {
                     var role = String(AppSettings.userType()).toUpperCase()
                     return role === "AGENT" || role === "ADMIN" || role === "SUPER_ADMIN"
                 }
 
                 FieldRow {
-                    label: "Commission rate"
+                    label: "Your share"
                     value: root.profileCommission
                     placeholder: "Set by admin"
                 }
 
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("Commission is set platform-wide by the admin and defaults to 10%.")
+                    text: qsTr("The platform keeps the admin-set share; the remainder is split equally between the landlord and the agent.")
                     color: root.mutedColor
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
@@ -418,6 +410,42 @@ Page {
                     }
 
                     onClicked: NavUtils.navigateToBookings()
+                }
+            }
+
+            ProfileSection {
+                title: "Disputes"
+
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("Raise a dispute from a booking's details, or review the ones you have already raised.")
+                    color: root.mutedColor
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                }
+
+                Button {
+                    id: disputesButton
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 46
+                    text: qsTr("View my disputes")
+
+                    contentItem: Text {
+                        text: disputesButton.text
+                        color: root.primaryColor
+                        font.pixelSize: 14
+                        font.bold: true
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    background: Rectangle {
+                        radius: 8
+                        color: disputesButton.down ? "#DBEAFE" : root.softBlueColor
+                        border.color: "#BFDBFE"
+                    }
+
+                    onClicked: NavUtils.navigateToDisputes()
                 }
             }
 
@@ -891,8 +919,8 @@ Page {
     }
 
     function refreshCommission() {
-        var rate = Number(AppSettings.commissionRate());
-        root.profileCommission = rate > 0 ? String(rate) + "%" : "10%";
+        var share = Number(AppSettings.agentPercentage());
+        root.profileCommission = share > 0 ? Number(share).toFixed(1) + "%" : "48.5%";
     }
 
     function loadProfile() {

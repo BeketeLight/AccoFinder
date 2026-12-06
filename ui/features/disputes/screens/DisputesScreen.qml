@@ -12,6 +12,10 @@ Item {
     property bool showHeader: true
     property bool showBack: true
 
+    readonly property string userRole: String(AppSettings.userType()).toUpperCase()
+    readonly property bool canManageDisputes:
+        userRole === "AGENT" || userRole === "ADMIN" || userRole === "SUPER_ADMIN"
+
     property bool refreshing: false
     property bool loading: false
     property double _refreshStart: 0
@@ -91,6 +95,8 @@ Item {
 
             DisputesPage {
                 id: disputesPage
+                canManage: root.canManageDisputes
+                isAgent: root.userRole === "AGENT"
                 x: Math.max(12, (flick.width - width) / 2)
                 y: 24
                 width: Math.min(flick.width - 24, 520)

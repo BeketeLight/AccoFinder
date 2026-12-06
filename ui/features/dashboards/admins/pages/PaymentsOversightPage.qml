@@ -27,6 +27,22 @@ Item {
     property string activeTab: "PAYMENTS"   // PAYMENTS | COMMISSIONS | PAYOUTS
     property string actionError: ""
 
+    // The agent's revenue share under the current model: the admin-set platform
+    // percentage is subtracted from 100 and the remainder is split equally.
+    // Derived here (never from a per-agent commission value) so the oversight
+    // rows can never drift back to a stale rate.
+    readonly property real agentSharePercentage: {
+        var platform = Number(AppSettings.platformPercentage())
+        if (isNaN(platform) || platform < 0)
+            platform = 0
+        var share = ((100 - platform) / 2)
+        if (share < 0)
+            share = 0
+        if (share > 50)
+            share = 50
+        return share
+    }
+
     ColumnLayout {
         id: contentColumn
         anchors.left: parent.left
@@ -299,7 +315,7 @@ Item {
                     status: model.status
                     bookings: model.bookings
                     area: model.area
-                    rate: model.rate
+                    rate: Number(root.agentSharePercentage).toFixed(1)
                     paymentId: model.paymentId || ""
                     bookingId: model.bookingId || ""
                     agentId: model.agentId || ""

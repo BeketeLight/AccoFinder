@@ -20,6 +20,8 @@ public:
                        const QString& phoneNumber) override;
 
     void getPaymentById(const QString& id) override;
+    void getPaymentByBooking(const QString& bookingId) override;
+    void getAllPayments() override;
 
     void cancelPayment(const QString& id, 
                        const QString& bookingId, 
@@ -58,6 +60,7 @@ signals:
     void commissionSettled(const QJsonObject& data);
     void payoutReleased(const QJsonObject& data);
     void paymentRefunded(const QJsonObject& data);
+    void paymentsFetched(const QVariantList& payments);
 
 };
 
