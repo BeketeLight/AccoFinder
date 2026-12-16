@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
     <supports-screens android:anyDensity="true" android:largeScreens="true" android:normalScreens="true" android:smallScreens="true"/>
     <!--%%INSERT_FEATURES-->
-    <application android:allowBackup="true" android:enableOnBackInvokedCallback="false" android:fullBackupOnly="false" android:hardwareAccelerated="true" android:icon="@mipmap/icon" android:label="AccoFinder" android:name="org.qtproject.qt.android.bindings.QtApplication" android:requestLegacyExternalStorage="true" android:theme="@style/LaunchTheme">
+    <application android:allowBackup="true" android:enableOnBackInvokedCallback="true" android:fullBackupOnly="false" android:hardwareAccelerated="true" android:icon="@mipmap/icon" android:label="AccoFinder" android:name="org.qtproject.qt.android.bindings.QtApplication" android:requestLegacyExternalStorage="true" android:theme="@style/LaunchTheme">
         <!-- Splash Activity - Launcher -->
         <activity android:exported="true" android:name="com.accofinder.SplashActivity" android:theme="@style/qtActivityTheme">
             android:noHistory="true">

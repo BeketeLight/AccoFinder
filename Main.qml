@@ -173,7 +173,32 @@ ApplicationWindow {
     property bool updatePromptVisible: false
 
     Shortcut {
-        sequences: ["Back", "Esc"]
+        // Android system back / predictive back: handle in-app navigation only.
+        // At a root landing page this is disabled so Qt 6.12+ can send the
+        // application to the background (moveTaskToBack) instead of force-quitting.
+        sequences: ["Back"]
+        context: Qt.ApplicationShortcut
+        enabled: mainStack.depth > 0 || !root.isRootLandingPage(rootPageArea.currentSource)
+        onActivated: {
+            if (mainStack.depth > 1) {
+                NavUtils.pop();
+                return;
+            }
+            if (mainStack.depth === 1) {
+                mainStack.stackView.clear();
+                return;
+            }
+            // Not on a root landing page: return to the session landing tab.
+            root.showRootScreen(root.sessionLandingSource());
+            if (typeof bottomNavBar.currentIndex !== "undefined")
+                bottomNavBar.currentIndex = 0;
+        }
+    }
+
+    Shortcut {
+        // Desktop convenience: Esc mirrors back navigation, and quits only on
+        // desktop when already at a root landing page.
+        sequences: ["Esc"]
         context: Qt.ApplicationShortcut
         onActivated: {
             if (mainStack.depth > 1) {
@@ -184,18 +209,14 @@ ApplicationWindow {
                 mainStack.stackView.clear();
                 return;
             }
-            // Root landing pages (Home for clients, Admin Dashboard for admins, Agent Properties) exit the app
-            if (!isRootLandingPage(rootPageArea.currentSource)) {
+            if (!root.isRootLandingPage(rootPageArea.currentSource)) {
                 root.showRootScreen(root.sessionLandingSource());
-
-                if (typeof bottomNavBar.currentIndex !== "undefined") {
+                if (typeof bottomNavBar.currentIndex !== "undefined")
                     bottomNavBar.currentIndex = 0;
-                }
                 return;
             }
-
-            // if already on Home quit
-            AppLifecycle.quit();
+            if (Qt.platform.os !== "android")
+                Qt.quit();
         }
     }
 
