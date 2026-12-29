@@ -18,13 +18,14 @@ ApplicationWindow {
     height: 480
     visible: true
     title: qsTr("AccoFinder")
-    flags: {
-        if (Qt.platform.os === "android") {
-            return Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint;
-        } else {
-            return Qt.Window;
-        }
-    }
+    flags: Qt.platform.os === "android"
+           ? (Qt.Window | Qt.NoTitleBarBackgroundHint)
+           : Qt.Window
+
+    // ApplicationWindow automatically pads its content by SafeArea.margins
+    // (Qt 6.9+). With Qt's normal (non-expanded) client area, Android owns the
+    // status bar band and its icons; Qt keeps the app content below it, so
+    // there is no manual inset to fight Qt's system UI updates on resume.
     Material.primary: "#2563EB"
     Material.accent: Material.Blue
 
@@ -37,10 +38,45 @@ ApplicationWindow {
     Material.background: root.themeSetting === "Dark" ? "#0F172A" : "#F8FAFC"
     Material.foreground: root.themeSetting === "Dark" ? "#E5E7EB" : "#111827"
 
+    // Qt's Android platform theme otherwise derives the system-bar icon tint
+    // from Android's night mode, which can leave white icons on the white
+    // status bar (and disables Qt's own config-change override once explicit).
+    function applyColorScheme() {
+        if (Qt.platform.os === "android")
+            Qt.styleHints.colorScheme = root.themeSetting === "Dark"
+                                        ? Qt.ColorScheme.Dark
+                                        : Qt.ColorScheme.Light;
+    }
+
+    // With no ExpandedClientAreaHint, Qt owns no system UI mode and will not
+    // touch the decor flags on resume. Re-assert the icon contrast at startup
+    // and whenever the app returns from the background.
+    function applyStatusBarAppearance() {
+        if (Qt.platform.os === "android")
+            AppSettings.setStatusBarAppearance(Qt.rgba(1, 1, 1, 1), true);
+    }
+
+    Timer {
+        id: statusBarAppearanceTimer
+        interval: 300
+        repeat: false
+        onTriggered: root.applyStatusBarAppearance()
+    }
+
+    Connections {
+        target: Application
+        function onStateChanged(state) {
+            if (state === Qt.ApplicationActive)
+                root.applyStatusBarAppearance();
+        }
+    }
+
     Connections {
         target: AppSettings
         function onThemeChanged() {
             root.themeSetting = AppSettings.theme()
+            root.applyColorScheme()
+            root.applyStatusBarAppearance()
         }
     }
 
@@ -48,7 +84,9 @@ ApplicationWindow {
         // NavUtils also receives the stack from MainStackview; passing the
         // window lets it route root tabs through the cached page host.
         NavUtils.init(mainStack.stackView, root);
-        AppSettings.setStatusBarAppearance(Qt.rgba(0, 0, 0, 0), true);
+        root.applyColorScheme();
+        root.applyStatusBarAppearance();
+        statusBarAppearanceTimer.start();
         // Also covers a sign-in that completed before this QML existed - the
         // Google OAuth redirect can land on a cold-started app, and the session
         // it persisted must still route to the right page rather than the
@@ -547,7 +585,7 @@ ApplicationWindow {
                 NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/PaymentsOversightScreen.qml"));
             }
             function onDisputesRequested() {
-                NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/DisputesScreen.qml"));
+                NavUtils.push(Qt.resolvedUrl("./ui/features/disputes/screens/DisputesScreen.qml"));
             }
             function onNotificationsRequested() {
                 NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/SystemNotificationsScreen.qml"));

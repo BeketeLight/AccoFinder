@@ -1,20 +1,42 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../../components/pages"
+import "../../../components/navigations"
+import "../../../utils/NavigationUtils.js" as NavUtils
+import "../../../utils/Utils.js" as Utils
 import "../pages"
-import "../../../components/indicators"
-import "../../../components/scrollbars"
+import "../models/DisputeScope.js" as DisputeScope
 
+// The single dispute screen for every role. Admins see all disputes with full
+// reconciliation details; agents see only disputes raised on their own
+// listings; clients see only disputes on their own bookings (read-only).
+// `scope` and `initialDisputeId` let dashboard stat cards, activity rows and
+// drawers reuse this exact screen and jump straight to a dispute's details.
 Item {
     id: root
 
-    property string pageTitle: qsTr("Open disputes")
+    property string pageTitle: DisputeScope.isAdmin()
+                               ? qsTr("Dispute Management")
+                               : qsTr("Open disputes")
     property bool showHeader: true
     property bool showBack: true
 
-    readonly property string userRole: String(AppSettings.userType()).toUpperCase()
-    readonly property bool canManageDisputes:
-        userRole === "AGENT" || userRole === "ADMIN" || userRole === "SUPER_ADMIN"
+    // "auto" | "all" | "own". "all" is honoured only for admins.
+    property string scope: "auto"
+    property string initialDisputeId: ""
+
+    property Component rightComponentAction: Component {
+        AppNotificationBell {
+            notificationScreen: Qt.resolvedUrl("../../notifications/screens/NotificationsScreen.qml")
+            notificationRole: Utils.notificationRoleForViewer()
+        }
+    }
+
+    signal disputeResolved(var disputeId)
+    signal disputeRejected(var disputeId)
+
+    function goBack() { NavUtils.pop() }
 
     property bool refreshing: false
     property bool loading: false
@@ -22,6 +44,9 @@ Item {
     property int _minVisible: 600
 
     readonly property bool busy: DisputesListViewModel.isLoading
+                                 || BookingViewModel.isLoading
+                                 || RoomViewModel.isLoading
+                                 || PropertyViewModel.isLoading
 
     Timer {
         id: hideLoaderTimer
@@ -36,7 +61,7 @@ Item {
         root._refreshStart = Date.now()
         root.refreshing = true
         root.loading = true
-        DisputesListViewModel.getDisputes()
+        disputesPage.refresh()
     }
 
     function onRequestsSettled() {
@@ -54,19 +79,23 @@ Item {
         }
     }
 
-    property bool pullArmed: false
+    AppScrollablePage {
+        id: scrollPage
+        anchors.fill: parent
+        pullEnabled: true
+        refreshing: root.refreshing
+        loading: root.loading || root.refreshing
+        onRefreshRequested: root.refresh()
 
-    function armIfPulled() {
-        if (flick.dragging && flick.contentY <= -56)
-            root.pullArmed = true
-    }
+        DisputesManagementPage {
+            id: disputesPage
+            Layout.fillWidth: true
+            scope: root.scope
+            initialDisputeId: root.initialDisputeId
 
-    function handlePullRelease() {
-        if (root.pullArmed && !root.refreshing && !root.loading) {
-            root.refresh()
-            flick.returnToBounds()
+            onDisputeResolved: (disputeId) => root.disputeResolved(disputeId)
+            onDisputeRejected: (disputeId) => root.disputeRejected(disputeId)
         }
-        root.pullArmed = false
     }
 
     Component.onCompleted: root.refresh()
@@ -76,43 +105,18 @@ Item {
         function onIsLoadingChanged(loading) { root.onRequestsSettled() }
     }
 
-    Page {
-        anchors.fill: parent
-        background: Rectangle { color: "#F8FAFC" }
+    Connections {
+        target: BookingViewModel
+        function onIsLoadingChanged(loading) { root.onRequestsSettled() }
+    }
 
-        Flickable {
-            id: flick
-            anchors.fill: parent
-            contentWidth: width
-            contentHeight: disputesPage.implicitHeight + 48
-            clip: true
-            boundsBehavior: Flickable.DragAndOvershootBounds
+    Connections {
+        target: RoomViewModel
+        function onIsLoadingChanged(loading) { root.onRequestsSettled() }
+    }
 
-            onContentYChanged: root.armIfPulled()
-            onDragEnded: root.handlePullRelease()
-
-            ScrollBar.vertical: AppScrollBar { }
-
-            DisputesPage {
-                id: disputesPage
-                canManage: root.canManageDisputes
-                isAgent: root.userRole === "AGENT"
-                x: Math.max(12, (flick.width - width) / 2)
-                y: 24
-                width: Math.min(flick.width - 24, 520)
-            }
-        }
-
-        // Non-blocking spinner centered on the page, shown on first load and
-        // whenever a pull-to-refresh triggers a backend call.
-        AppSpinner {
-            visible: root.loading || root.refreshing
-            anchors.centerIn: parent
-            z: 20
-            size: 32
-            lineWidth: 3
-            color: "#2563EB"
-            running: root.loading || root.refreshing
-        }
+    Connections {
+        target: PropertyViewModel
+        function onIsLoadingChanged(loading) { root.onRequestsSettled() }
     }
 }

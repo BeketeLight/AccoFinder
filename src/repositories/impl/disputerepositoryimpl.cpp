@@ -3,6 +3,7 @@
 #include "services/apiclient.h"
 
 #include <QDebug>
+#include <QJsonArray>
 #include <QJsonObject>
 
 namespace {
@@ -48,12 +49,67 @@ void DisputeRepositoryImpl::raiseDispute(const QString &bookingId, const QString
         false);
 }
 
-void DisputeRepositoryImpl::resolveDispute(const QString &disputeId, const QString &status)
+void DisputeRepositoryImpl::respondToDispute(const QString &disputeId, const QString &type,
+                                             const QString &note, double amount,
+                                             const QVariantList &evidence)
+{
+    QJsonObject payload;
+    payload[QStringLiteral("type")] = type;
+
+    if (!note.trimmed().isEmpty())
+        payload[QStringLiteral("note")] = note.trimmed();
+    if (amount > 0.0)
+        payload[QStringLiteral("amount")] = amount;
+
+    QJsonArray urls;
+    for (const QVariant &value : evidence) {
+        const QString url = value.toString().trimmed();
+        if (!url.isEmpty())
+            urls.append(url);
+    }
+    if (!urls.isEmpty())
+        payload[QStringLiteral("evidence")] = urls;
+
+    APIClient::instance().post(
+        QStringLiteral("/disputes/") + disputeId + QStringLiteral("/respond"),
+        payload,
+        [this](bool success, const QJsonObject &response) {
+            if (!success) {
+                emit disputeError(errorFrom(response, QStringLiteral("Could not submit response.")),
+                                  QStringLiteral("respond"));
+                return;
+            }
+
+            const DisputeDto dispute = DisputeDto::fromApiResponse(response);
+            if (dispute.m_id.isEmpty()) {
+                emit disputeError(QStringLiteral("Dispute response was empty."),
+                                  QStringLiteral("respond"));
+                return;
+            }
+            emit disputeResponded(dispute);
+        },
+        false);
+}
+
+void DisputeRepositoryImpl::resolveDispute(const QString &disputeId, const QString &status,
+                                           const QString &resolutionType,
+                                           double resolutionAmount,
+                                           const QString &resolutionNotes,
+                                           bool releaseFunds)
 {
     QJsonObject payload;
     payload[QStringLiteral("status")] = status.isEmpty()
                                            ? QStringLiteral("Resolved")
                                            : status;
+    payload[QStringLiteral("resolutionType")] = resolutionType.isEmpty()
+                                                    ? QStringLiteral("none")
+                                                    : resolutionType;
+    payload[QStringLiteral("releaseFunds")] = releaseFunds;
+
+    if (resolutionAmount > 0.0)
+        payload[QStringLiteral("resolutionAmount")] = resolutionAmount;
+    if (!resolutionNotes.trimmed().isEmpty())
+        payload[QStringLiteral("resolutionNotes")] = resolutionNotes.trimmed();
 
     APIClient::instance().patch(
         QStringLiteral("/disputes/") + disputeId + QStringLiteral("/resolve"),

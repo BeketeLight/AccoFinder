@@ -2,6 +2,7 @@
 #define DISPUTEREPOSITORYIMPL_H
 
 #include <QtGlobal>
+#include <QVariantList>
 
 #include "repositories/interfaces/IDisputeRepository.h"
 
@@ -12,7 +13,12 @@ public:
     explicit DisputeRepositoryImpl(QObject *parent = nullptr);
 
     void raiseDispute(const QString &bookingId, const QString &issue) override;
-    void resolveDispute(const QString &disputeId, const QString &status) override;
+    void respondToDispute(const QString &disputeId, const QString &type,
+                          const QString &note, double amount,
+                          const QVariantList &evidence) override;
+    void resolveDispute(const QString &disputeId, const QString &status,
+                        const QString &resolutionType, double resolutionAmount,
+                        const QString &resolutionNotes, bool releaseFunds) override;
     void getDisputes() override;
 
 private:

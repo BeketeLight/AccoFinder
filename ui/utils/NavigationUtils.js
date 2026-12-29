@@ -96,8 +96,11 @@ function pop() {
 function navigateToBookings(){
     push("../features/bookings/screens/BookingsScreen.qml")
 }
-function navigateToDisputes(){
-    push("../features/disputes/screens/DisputesScreen.qml")
+function navigateToDisputes(scope, initialDisputeId){
+    push("../features/disputes/screens/DisputesScreen.qml", {
+        scope: scope || "auto",
+        initialDisputeId: initialDisputeId || ""
+    })
 }
 function navigateToNotifications(){
     push("../features/notifications/screens/NotificationsScreen.qml")

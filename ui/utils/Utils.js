@@ -6,6 +6,13 @@ function formatCurrency(value) {
     return "MK " + parts[0]
 }
 
+// True when the URL points at one of the root landing pages shown in the
+// cached page host (no back navigation out of these on Android back).
+function isRootLandingPage(url) {
+    var s = url.toString()
+    return s.endsWith("HomeScreen.qml") || s.endsWith("AdminsDashboardScreen.qml") || s.endsWith("AgentsDashboardScreen.qml") || s.endsWith("PropertiesScreen.qml")
+}
+
 // Root pages are cached hidden instead of destroyed. A child loaded inside a
 // hidden root page still has visible === true, so checking one item is not
 // enough: walk the whole parent chain and require every ancestor to be both
@@ -177,12 +184,6 @@ function holdSecondsRemaining(holdExpiresAt) {
     if (isNaN(end) || end <= 0)
         return -1
     return Math.max(0, Math.floor((end - Date.now()) / 1000))
-}
-// Check if the booking is in a pending state eligible for payment/action
-function isActionableBooking(status) {
-    if (!status) return false;
-    var s = String(status).trim().toUpperCase();
-    return s === "PENDING" || s === "PENDING PAYMENT" || s === "PAYMENT PROCESSING";
 }
 
 function isHoldOpen(holdExpiresAt) {

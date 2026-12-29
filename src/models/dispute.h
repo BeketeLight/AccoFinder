@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QVariantMap>
 #include "core/utils/EDisputeStatus.h"
 class Dispute : public QObject
 {
@@ -26,11 +27,17 @@ public:
     DisputeStatus getStatus() const;
     void setStatus(DisputeStatus status);
 
+    // Optional reconciliation context (booking, payment, client, property,
+    // timestamps, resolution note) supplied by the API or joined in QML.
+    QVariantMap getDetails() const;
+    void setDetails(const QVariantMap &details);
+
 private:
     QString m_id;
     QString m_bookingId;
     QString m_issue;
     DisputeStatus m_status;
+    QVariantMap m_details;
 signals:
     void disputeRaised();
     void disputeResolved();

@@ -33,6 +33,7 @@ qt_add_qml_module(appAccoFinder
         ui/components/dialogs/AppLoadingDialog.qml
         ui/components/dialogs/AppConfirmationDialog.qml
         ui/components/dialogs/AppImageLightbox.qml
+        ui/components/dialogs/AppUpdateDialog.qml
         ui/components/pages/CameraCapturePage.qml
         ui/components/buttons/AppIconButton.qml
         ui/components/buttons/AppPrimaryButton.qml
@@ -80,13 +81,15 @@ qt_add_qml_module(appAccoFinder
 
         #======FEATURE-DISPUTES======
         ui/features/disputes/screens/DisputesScreen.qml
+        ui/features/disputes/screens/DisputeDetailsScreen.qml
         ui/features/disputes/pages/CreateDisputePage.qml
-        ui/features/disputes/pages/DisputesListPage.qml
         ui/features/disputes/screens/CreateDisputeScreen.qml
-        ui/features/disputes/screens/DisputeListScreen.qml
-        ui/features/disputes/pages/DisputesPage.qml
-        ui/features/disputes/delegates/DisputeDelegate.qml
-        ui/features/disputes/components/DisputeCard.qml
+        ui/features/disputes/pages/DisputesManagementPage.qml
+        ui/features/disputes/pages/DisputeDetailsPage.qml
+        ui/features/disputes/models/DisputeScope.js
+        ui/features/disputes/models/DisputesManagementModel.qml
+        ui/features/disputes/delegates/DisputeCardDelegate.qml
+        ui/features/disputes/components/DisputeDetailLine.qml
         #======FEATURE-HOME======
         ui/features/home/screens/HomeScreen.qml
         ui/features/home/components/PropertyCategoryRow.qml
@@ -117,7 +120,6 @@ qt_add_qml_module(appAccoFinder
         ui/features/dashboards/admins/pages/AdminsDashboardPage.qml
         ui/features/dashboards/admins/pages/AgentManagementPage.qml
         ui/features/dashboards/admins/pages/PaymentsOversightPage.qml
-        ui/features/dashboards/admins/pages/DisputesManagementPage.qml
         ui/features/dashboards/admins/pages/SystemNotificationsPage.qml
         ui/features/dashboards/admins/pages/AdminBookingsPage.qml
         ui/features/dashboards/admins/screens/AdminBookingsScreen.qml
@@ -126,7 +128,6 @@ qt_add_qml_module(appAccoFinder
         ui/features/dashboards/admins/screens/PropertyApprovalScreen.qml
         ui/features/dashboards/admins/screens/PropertyApprovalDetailScreen.qml
         ui/features/dashboards/admins/screens/PaymentsOversightScreen.qml
-        ui/features/dashboards/admins/screens/DisputesScreen.qml
         ui/features/dashboards/admins/screens/SystemNotificationsScreen.qml
         ui/features/dashboards/admins/pages/AgentApplicationsPage.qml
         ui/features/dashboards/admins/screens/AgentApplicationsScreen.qml
@@ -138,7 +139,6 @@ qt_add_qml_module(appAccoFinder
         ui/features/dashboards/admins/delegates/AdminPropertyDelegate.qml
         ui/features/dashboards/admins/delegates/AgentRowDelegate.qml
         ui/features/dashboards/admins/delegates/AgentApplicationDelegate.qml
-        ui/features/dashboards/admins/delegates/DisputeCardDelegate.qml
         ui/features/dashboards/admins/delegates/ApprovalRowDelegate.qml
         ui/features/dashboards/admins/delegates/AdminNotificationDelegate.qml
         ui/features/dashboards/admins/delegates/PaymentRowDelegate.qml
@@ -212,7 +212,6 @@ qt_add_qml_module(appAccoFinder
         ui/features/dashboards/models/AdminBookingsModel.qml
         ui/features/dashboards/models/AdminAgentsModel.qml
         ui/features/dashboards/models/AdminPaymentsModel.qml
-        ui/features/dashboards/models/AdminDisputesModel.qml
         ui/features/dashboards/models/AdminAgentApplicationsModel.qml
         ui/features/dashboards/models/AdminSystemNotificationsModel.qml
         ui/features/properties/models/MyPropertiesModel.qml
@@ -246,7 +245,6 @@ qt_add_qml_module(appAccoFinder
         QML_FILES ui/features/dashboards/Agets/screens/AgentsDashboardScreen.qml
         QML_FILES ui/features/dashboards/Agets/delegates/AttentionRowDelegate.qml
         QML_FILES ui/features/dashboards/Agets/delegates/BookingRowDelegate.qml
-        QML_FILES ui/features/dashboards/Agets/delegates/AgentDisputeRowDelegate.qml
 
     RESOURCES
         Rescources.qrc

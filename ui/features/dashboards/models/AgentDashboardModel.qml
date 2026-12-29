@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import "../../../utils/Utils.js" as Utils
+import "../../disputes/models/DisputeScope.js" as DisputeScope
 
 Item {
     id: root
@@ -189,36 +190,13 @@ Item {
     // its room belongs to one of the current user's own properties (resolved
     // roomId -> propertyId -> owner). Without this the counts and lists include
     // bookings made on other agents' rooms.
-    function propertyIdsOwned() {
-        var myId = String(AppSettings.userId())
-        var ids = []
-        var server = (PropertyViewModel && PropertyViewModel.propertiesForView)
-                     ? PropertyViewModel.propertiesForView() : []
-        for (var s = 0; s < server.length; s++) {
-            var sp = server[s] || {}
-            var ownerId = String(sp.ownerId || sp.agentId || "")
-            if (ownerId.length > 0 && ownerId !== myId)
-                continue
-            ids.push(String(sp.id || ""))
-        }
-        return ids
-    }
-    // `ownedIds` is optional. Passing the owner list from myBookings()/refreshMyDisputes()
-    // avoids recomputing it for every row (an O(properties × bookings) scan on
-    // the GUI thread, which made fast scrolling stutter while data arrived).
+    // Ownership rules come from the shared DisputeScope helper so the
+    // dashboard's counts/rows and the dispute management screen agree.
+    // `ownedIds` is optional; passing the owner list from myBookings()/
+    // refreshMyDisputes() avoids recomputing it for every row.
+    function propertyIdsOwned() { return DisputeScope.propertyIdsOwned() }
     function roomBelongsToMe(roomId, ownedIds) {
-        if (!roomId)
-            return false
-        var owned = ownedIds || root.propertyIdsOwned()
-        var rm = RoomViewModel ? RoomViewModel.roomListModel : null
-        if (!rm)
-            return false
-        for (var i = 0; i < rm.count; i++) {
-            var row = rm.at(i)
-            if (String(row.id) === String(roomId) && owned.indexOf(String(row.propertyId)) !== -1)
-                return true
-        }
-        return false
+        return DisputeScope.roomBelongsToMe(roomId, ownedIds)
     }
     function myBookings() {
         var out = []
@@ -317,18 +295,7 @@ Item {
     }
 
     function bookingBelongsToMe(bookingId, ownedIds) {
-        if (!bookingId)
-            return false
-        var bm = BookingViewModel ? BookingViewModel.bookingListModel : null
-        if (!bm)
-            return false
-        var owned = ownedIds || root.propertyIdsOwned()
-        for (var i = 0; i < bm.count; i++) {
-            var b = bm.at(i)
-            if (String(b.bookingId) === String(bookingId))
-                return root.roomBelongsToMe(b.roomId, owned)
-        }
-        return false
+        return DisputeScope.bookingBelongsToMe(bookingId, ownedIds)
     }
 
     function refreshMyDisputes() {
@@ -339,13 +306,13 @@ Item {
         var owned = root.propertyIdsOwned()
         for (var i = 0; i < dm.count; i++) {
             var d = dm.at(i)
-            if (!root.bookingBelongsToMe(d.bookingId, owned))
+            if (!DisputeScope.disputeVisibleToViewer(d, "own", owned, AppSettings.userId()))
                 continue
             myDisputesModelId.append({
                 id: d.id || "",
                 bookingId: d.bookingId || "",
                 issue: d.issue || "",
-                status: d.status || "Open"
+                status: DisputeScope.normalizeStatus(d.status)
             })
         }
     }

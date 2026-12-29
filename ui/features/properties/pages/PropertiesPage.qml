@@ -31,7 +31,7 @@ Page {
     signal draftClicked(var payload)
     signal bookingClicked()
     signal notificationClicked()
-    signal disputeClicked()
+    signal disputeClicked(var disputeId)
     signal draftsClicked()
 
     // Selected filter chip: All / Verified / Pending / Draft / Rejected
@@ -423,7 +423,7 @@ Page {
                 }
                 onBookingClicked: root.bookingClicked()
                 onNotificationClicked: root.notificationClicked()
-                onDisputeClicked: root.disputeClicked()
+                onDisputeClicked: (disputeId) => root.disputeClicked(disputeId)
             }
 
             Item { Layout.preferredHeight: 4; Layout.fillWidth: true }

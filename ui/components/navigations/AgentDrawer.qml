@@ -105,7 +105,8 @@ Drawer {
                         else if (model.kind === "bookings")
                             NavUtils.push(Qt.resolvedUrl("../../features/bookings/screens/BookingsScreen.qml"))
                         else if (model.kind === "disputes")
-                            NavUtils.push(Qt.resolvedUrl("../../features/disputes/screens/DisputesScreen.qml"))
+                            NavUtils.push(Qt.resolvedUrl("../../features/disputes/screens/DisputesScreen.qml"),
+                                          { scope: "own" })
                     }
                 }
             }

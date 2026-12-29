@@ -110,7 +110,8 @@ Drawer {
                         else if (model.kind === "agents-register")
                             NavUtils.push(Qt.resolvedUrl("../../features/dashboards/admins/screens/UserManagementScreen.qml"))
                         else if (model.kind === "disputes")
-                            NavUtils.push(Qt.resolvedUrl("../../features/dashboards/admins/screens/DisputesScreen.qml"))
+                            NavUtils.push(Qt.resolvedUrl("../../features/disputes/screens/DisputesScreen.qml"),
+                                          { scope: "all" })
                         else if (model.kind === "payments")
                             NavUtils.push(Qt.resolvedUrl("../../features/dashboards/admins/screens/PaymentsOversightScreen.qml"))
                     }

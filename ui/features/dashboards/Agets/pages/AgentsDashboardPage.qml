@@ -5,6 +5,7 @@ import "../../models"
 import "../../../properties/components"
 import "../../../../components/indicators"
 import "../../../../utils/Utils.js" as Utils
+import "../../../disputes/delegates"
 import "../delegates"
 
 Item {
@@ -37,7 +38,7 @@ Item {
     signal attentionClicked(var kind, var targetId)
     signal bookingClicked()
     signal notificationClicked()
-    signal disputeClicked()
+    signal disputeClicked(var disputeId)
 
     implicitWidth: 400
     implicitHeight: contentColumn.implicitHeight
@@ -240,7 +241,7 @@ Item {
                 { value: String(root.dashboardModel.cancelledBookings), label: qsTr("Cancelled"), color: root.dangerColor }
             ]
         }
-
+/*
         SectionHeader {
             Layout.fillWidth: true
             title: qsTr("Properties requiring attention")
@@ -341,7 +342,7 @@ Item {
             Layout.fillWidth: true
             title: qsTr("Open disputes")
             actionLabel: root.dashboardModel.disputesModel.count > 0 ? qsTr("View all") : ""
-            onActionTriggered: root.disputeClicked()
+            onActionTriggered: root.disputeClicked("")
         }
 
         Rectangle {
@@ -363,12 +364,15 @@ Item {
                 Repeater {
                     model: root.dashboardModel.disputesModel
 
-                    delegate: AgentDisputeRowDelegate {
-                        issue: model.issue
+                    delegate: DisputeCardDelegate {
+                        disputeId: model.id
+                        subject: model.issue
                         bookingId: model.bookingId
                         status: model.status
+                        compact: true
+                        canManage: false
                         showSeparator: index < root.dashboardModel.disputesModel.count - 1
-                        onClicked: root.disputeClicked()
+                        onDetailsRequested: (id) => root.disputeClicked(id)
                     }
                 }
             }
@@ -384,5 +388,6 @@ Item {
             title: qsTr("No open disputes")
             subtitle: qsTr("All clear — no disputes on your listings.")
         }
+        */
     }
 }

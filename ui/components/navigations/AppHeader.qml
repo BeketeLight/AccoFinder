@@ -20,11 +20,9 @@ ToolBar {
     property bool transparentHeader: false
     property bool collapsible: false
     property real scrollY: 0
-    // Status bar inset for Android with expanded client area
-    property int statusBarInset: Qt.platform.os === "android" ? 24 : 0
     // Collapsible header
-    readonly property real expandedHeight: 110 + statusBarInset
-    readonly property real collapsedHeight: 56 + statusBarInset
+    readonly property real expandedHeight: 110
+    readonly property real collapsedHeight: 56
     // Solid bar: normal pages always; overlay pages after scroll
     readonly property bool solidHeader:{
         if(!transparentHeader) return true
@@ -46,7 +44,7 @@ ToolBar {
             return expandedHeight - (expandedHeight - collapsedHeight) * collapseProgress
         }
         // single toolbar row
-        return 56 + statusBarInset
+        return 56
     }
     clip: true
 
@@ -54,17 +52,6 @@ ToolBar {
         color: root.transparentHeader && !root.solidHeader
              ? "transparent"
              : "#FFFFFF"
-
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: root.statusBarInset
-            color: root.transparentHeader && !root.solidHeader
-                 ? "transparent"
-                 : "#FFFFFF"
-            visible: Qt.platform.os === "android"
-        }
 
         Rectangle {
             anchors.left: parent.left
@@ -82,9 +69,13 @@ ToolBar {
         anchors.fill: parent
         anchors.leftMargin: 8
         anchors.rightMargin: 12
-        anchors.topMargin: 0 //+ root.statusBarInset
-        anchors.bottomMargin: 4
+        // Fill-height spacers centre the toolbar row(s) vertically and keep
+        // them from being clipped at the bottom.
+        anchors.topMargin: 0
+        anchors.bottomMargin: 0
         spacing: 0
+
+        Item { Layout.fillHeight: true }
 
         // Collapsible arrangments:
         Item {
@@ -188,6 +179,8 @@ ToolBar {
                 Layout.preferredWidth: visible ? (item ? item.implicitWidth : 36) : 0
             }
         }
+
+        Item { Layout.fillHeight: true }
     }
     Component {
         id: backButtonComponent

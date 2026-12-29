@@ -21,7 +21,8 @@ public:
         IdRole = Qt::UserRole + 1,
         BookingIdRole,
         IssueRole,
-        StatusRole
+        StatusRole,
+        DetailsRole
     };
     Q_ENUM(Role)
 

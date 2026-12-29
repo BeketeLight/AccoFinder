@@ -20,7 +20,14 @@ public:
     bool isLoading() const { return m_isLoading; }
 
     Q_INVOKABLE void raiseDispute(const QString &bookingId, const QString &issue);
-    Q_INVOKABLE void resolveDispute(int index, const QString &disputeId, const QString &status);
+    Q_INVOKABLE void respondToDispute(const QString &disputeId, const QString &type,
+                                      const QString &note, double amount,
+                                      const QVariantList &evidence);
+    Q_INVOKABLE void resolveDispute(int index, const QString &disputeId, const QString &status,
+                                    const QString &resolutionType = QString(),
+                                    double resolutionAmount = 0.0,
+                                    const QString &resolutionNotes = QString(),
+                                    bool releaseFunds = true);
     Q_INVOKABLE void getDisputes();
 
 private:
@@ -28,6 +35,7 @@ private:
 
 private slots:
     void onDisputeRaised(const DisputeDto &dispute);
+    void onDisputeResponded(const DisputeDto &dispute);
     void onDisputeResolved(const DisputeDto &dispute);
     void onDisputesLoaded(const QList<DisputeDto> &disputes);
 

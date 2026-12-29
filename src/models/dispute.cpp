@@ -65,3 +65,13 @@ void Dispute::setStatus(DisputeStatus status)
         emit disputeResolved();
     }
 }
+
+QVariantMap Dispute::getDetails() const
+{
+    return m_details;
+}
+
+void Dispute::setDetails(const QVariantMap &details)
+{
+    m_details = details;
+}

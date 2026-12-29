@@ -30,7 +30,7 @@ Item {
     signal attentionClicked(var kind, var targetId)
     signal bookingClicked()
     signal notificationClicked()
-    signal disputeClicked()
+    signal disputeClicked(var disputeId)
 
     // Drives the centered loader. Set true whenever a backend request starts
     // (page entry or pull-to-refresh) and cleared once the requests finish but
@@ -127,7 +127,7 @@ Item {
             onAttentionClicked: (kind, targetId) => root.attentionClicked(kind, targetId)
             onBookingClicked: root.bookingClicked()
             onNotificationClicked: root.notificationClicked()
-            onDisputeClicked: root.disputeClicked()
+            onDisputeClicked: (disputeId) => root.disputeClicked(disputeId)
         }
     }
 

@@ -77,7 +77,7 @@ Item {
         }
         onBookingClicked: NavUtils.navigateToBookings()
         onNotificationClicked: NavUtils.push(Qt.resolvedUrl("../../notifications/screens/NotificationsScreen.qml"), { notificationRole: Utils.notificationRoleForViewer() })
-        onDisputeClicked: NavUtils.navigateToDisputes()
+        onDisputeClicked: (disputeId) => NavUtils.navigateToDisputes("", disputeId)
         onDraftsClicked: NavUtils.navigateToDrafts()
     }
 

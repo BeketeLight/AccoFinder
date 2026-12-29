@@ -5,6 +5,7 @@
 #include <QList>
 #include <QMetaType>
 #include <QString>
+#include <QVariantMap>
 #include "models/dispute.h"
 #include "core/utils/EDisputeStatus.h"
 
@@ -24,6 +25,11 @@ public:
     QString m_bookingId;
     QString m_issue;
     DisputeStatus m_status = DisputeStatus::Open;
+
+    // Optional reconciliation context returned by the API when booking,
+    // client or property data is populated on a dispute. QML joins these with
+    // the shared booking/payment/property models when the API sends bare ids.
+    QVariantMap m_details;
 
     static DisputeDto fromJson(const QJsonObject &json);
     static DisputeDto fromApiResponse(const QJsonObject &response);

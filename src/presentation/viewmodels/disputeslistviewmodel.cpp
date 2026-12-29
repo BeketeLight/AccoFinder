@@ -9,6 +9,8 @@ DisputesListViewModel::DisputesListViewModel(QObject *parent)
             this, &DisputesListViewModel::onDisputesLoaded);
     connect(m_disputeController, &DisputeController::disputeRaised,
             this, &DisputesListViewModel::onDisputeRaised);
+    connect(m_disputeController, &DisputeController::disputeResponded,
+            this, &DisputesListViewModel::onDisputeResponded);
     connect(m_disputeController, &DisputeController::disputeResolved,
             this, &DisputesListViewModel::onDisputeResolved);
     connect(m_disputeController, &DisputeController::disputeError,
@@ -16,6 +18,7 @@ DisputesListViewModel::DisputesListViewModel(QObject *parent)
                 if (operation == QStringLiteral("list")) {
                     m_listPending = false;
                 } else if ((operation == QStringLiteral("raise")
+                            || operation == QStringLiteral("respond")
                             || operation == QStringLiteral("resolve"))
                            && m_actionPending > 0) {
                     --m_actionPending;
@@ -46,8 +49,26 @@ void DisputesListViewModel::raiseDispute(const QString &bookingId, const QString
     m_disputeController->raiseDispute(bookingId, issue.trimmed());
 }
 
+void DisputesListViewModel::respondToDispute(const QString &disputeId, const QString &type,
+                                             const QString &note, double amount,
+                                             const QVariantList &evidence)
+{
+    if (disputeId.isEmpty() || type.trimmed().isEmpty()) {
+        emit disputeError(QStringLiteral("Dispute id and response type are required"));
+        return;
+    }
+
+    ++m_actionPending;
+    updateLoading();
+    m_disputeController->respondToDispute(disputeId, type.trimmed(), note, amount, evidence);
+}
+
 void DisputesListViewModel::resolveDispute(int index, const QString &disputeId,
-                                           const QString &status)
+                                           const QString &status,
+                                           const QString &resolutionType,
+                                           double resolutionAmount,
+                                           const QString &resolutionNotes,
+                                           bool releaseFunds)
 {
     Q_UNUSED(index)
 
@@ -58,7 +79,9 @@ void DisputesListViewModel::resolveDispute(int index, const QString &disputeId,
 
     ++m_actionPending;
     updateLoading();
-    m_disputeController->resolveDispute(disputeId, status);
+    m_disputeController->resolveDispute(disputeId, status, resolutionType,
+                                        resolutionAmount, resolutionNotes,
+                                        releaseFunds);
 }
 
 void DisputesListViewModel::getDisputes()
@@ -79,6 +102,14 @@ void DisputesListViewModel::onDisputeRaised(const DisputeDto &dispute)
         --m_actionPending;
     updateLoading();
     m_disputesListModel->addDispute(dispute);
+}
+
+void DisputesListViewModel::onDisputeResponded(const DisputeDto &dispute)
+{
+    if (m_actionPending > 0)
+        --m_actionPending;
+    updateLoading();
+    m_disputesListModel->updateDispute(dispute);
 }
 
 void DisputesListViewModel::onDisputeResolved(const DisputeDto &dispute)

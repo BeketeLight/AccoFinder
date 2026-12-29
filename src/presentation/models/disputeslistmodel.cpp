@@ -49,6 +49,8 @@ QVariant DisputesListModel::data(const QModelIndex &index, int role) const
             return QStringLiteral("rejected");
         }
         break;
+    case DetailsRole:
+        return dispute->getDetails();
     default:
         break;
     }
@@ -62,7 +64,8 @@ QHash<int, QByteArray> DisputesListModel::roleNames() const
         { IdRole, "id" },
         { BookingIdRole, "bookingId" },
         { IssueRole, "issue" },
-        { StatusRole, "status" }
+        { StatusRole, "status" },
+        { DetailsRole, "details" }
     };
     return mappings;
 }
@@ -95,7 +98,7 @@ void DisputesListModel::addDispute(const DisputeDto &dto)
         applyDto(m_disputes.at(existingRow), dto);
         const QModelIndex changed = index(existingRow);
         emit dataChanged(changed, changed,
-                         { IdRole, BookingIdRole, IssueRole, StatusRole });
+                         { IdRole, BookingIdRole, IssueRole, StatusRole, DetailsRole });
         return;
     }
 
@@ -129,7 +132,7 @@ void DisputesListModel::updateDispute(int row, const DisputeDto &dto)
     applyDto(m_disputes.at(targetRow), dto);
     const QModelIndex changed = index(targetRow);
     emit dataChanged(changed, changed,
-                     { IdRole, BookingIdRole, IssueRole, StatusRole });
+                     { IdRole, BookingIdRole, IssueRole, StatusRole, DetailsRole });
 }
 
 QVariantMap DisputesListModel::at(int index) const
@@ -143,6 +146,7 @@ QVariantMap DisputesListModel::at(int index) const
     result[QStringLiteral("bookingId")] = data(row, BookingIdRole);
     result[QStringLiteral("issue")] = data(row, IssueRole);
     result[QStringLiteral("status")] = data(row, StatusRole);
+    result[QStringLiteral("details")] = data(row, DetailsRole);
     return result;
 }
 
@@ -167,4 +171,5 @@ void DisputesListModel::applyDto(Dispute *target, const DisputeDto &dto)
     target->setBookingId(dto.m_bookingId);
     target->setIssue(dto.m_issue);
     target->setStatus(dto.m_status);
+    target->setDetails(dto.m_details);
 }
