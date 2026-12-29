@@ -15,6 +15,17 @@ QString errorFrom(const QJsonObject &response, const QString &fallback)
     const QString error = response.value(QStringLiteral("error")).toString().trimmed();
     return error.isEmpty() ? fallback : error;
 }
+
+QJsonArray evidenceArray(const QVariantList &evidence)
+{
+    QJsonArray urls;
+    for (const QVariant &value : evidence) {
+        const QString url = value.toString().trimmed();
+        if (!url.isEmpty())
+            urls.append(url);
+    }
+    return urls;
+}
 } // namespace
 
 DisputeRepositoryImpl::DisputeRepositoryImpl(QObject *parent)
@@ -22,11 +33,16 @@ DisputeRepositoryImpl::DisputeRepositoryImpl(QObject *parent)
 {
 }
 
-void DisputeRepositoryImpl::raiseDispute(const QString &bookingId, const QString &issue)
+void DisputeRepositoryImpl::raiseDispute(const QString &bookingId, const QString &issue,
+                                         const QVariantList &evidence)
 {
     QJsonObject payload;
     payload[QStringLiteral("bookingId")] = bookingId;
     payload[QStringLiteral("issue")] = issue;
+
+    const QJsonArray urls = evidenceArray(evidence);
+    if (!urls.isEmpty())
+        payload[QStringLiteral("evidence")] = urls;
 
     APIClient::instance().post(
         QStringLiteral("/disputes/"),
@@ -61,12 +77,7 @@ void DisputeRepositoryImpl::respondToDispute(const QString &disputeId, const QSt
     if (amount > 0.0)
         payload[QStringLiteral("amount")] = amount;
 
-    QJsonArray urls;
-    for (const QVariant &value : evidence) {
-        const QString url = value.toString().trimmed();
-        if (!url.isEmpty())
-            urls.append(url);
-    }
+    const QJsonArray urls = evidenceArray(evidence);
     if (!urls.isEmpty())
         payload[QStringLiteral("evidence")] = urls;
 

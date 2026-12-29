@@ -12,7 +12,8 @@ public:
     explicit IDisputeRepository(QObject *parent = nullptr)
         : QObject(parent) {}
 
-    virtual void raiseDispute(const QString &bookingId, const QString &issue) = 0;
+    virtual void raiseDispute(const QString &bookingId, const QString &issue,
+                              const QVariantList &evidence = QVariantList()) = 0;
     virtual void respondToDispute(const QString &disputeId, const QString &type,
                                   const QString &note, double amount,
                                   const QVariantList &evidence) = 0;

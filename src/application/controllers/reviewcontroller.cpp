@@ -52,10 +52,8 @@ void ReviewController::submitReview(const QString& propertyId,
         emit error("propertyId cannot be empty");
         return;
     }
-    if (agentId.isEmpty()) {
-        emit error("agentId cannot be empty");
-        return;
-    }
+    // agentId is optional: the API defaults it to the property's owner when
+    // omitted/empty, so screens that only know propertyId can still submit.
     if (rating < 1 || rating > 5) {
         emit error("rating must be between 1 and 5");
         return;

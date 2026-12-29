@@ -670,6 +670,7 @@ Page {
                 Label {
                     Layout.fillWidth: true
                     visible: ReviewViewModel.canReviewReason === "already-reviewed"
+                             || ReviewViewModel.canReviewReason === "already_reviewed"
                     text: qsTr("You've already reviewed this property")
                     color: "#6B7280"
                     font.pixelSize: 12
@@ -677,6 +678,7 @@ Page {
                 Label {
                     Layout.fillWidth: true
                     visible: ReviewViewModel.canReviewReason === "no-booking"
+                             || ReviewViewModel.canReviewReason === "no_completed_booking"
                     text: qsTr("Book this property to leave a review")
                     color: "#6B7280"
                     font.pixelSize: 12

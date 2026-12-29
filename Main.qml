@@ -83,7 +83,8 @@ ApplicationWindow {
     Component.onCompleted: {
         // NavUtils also receives the stack from MainStackview; passing the
         // window lets it route root tabs through the cached page host.
-        NavUtils.init(mainStack.stackView, root);
+        if (mainLoader.stackView)
+            NavUtils.init(mainLoader.stackView, root);
         root.applyColorScheme();
         root.applyStatusBarAppearance();
         statusBarAppearanceTimer.start();
@@ -131,6 +132,13 @@ ApplicationWindow {
         return 0;
     }
 
+    // Safe to call even if mainLoader is temporarily pointing at a different
+    // source or unloaded for a custom scenario.
+    function clearMainStack() {
+        if (mainLoader.stackView)
+            mainLoader.stackView.clear();
+    }
+
     // Entry point used by NavUtils and the footer. Root tabs are cached, so
     // switching back to a tab reuses the existing page instead of replaying
     // Component.onCompleted (and its network requests) on every tap.
@@ -140,7 +148,7 @@ ApplicationWindow {
 
     // Clears any pushed pages and shows the page this session belongs on.
     function applySessionLanding() {
-        mainStack.stackView.clear();
+        root.clearMainStack();
         // A new session must not inherit a cached dashboard/profile page from
         // the previous role or user.
         rootPageArea.clearCache();
@@ -158,8 +166,8 @@ ApplicationWindow {
     // -------------------------------------------------------------------
     // Never fall back to the hidden root page while a stack page is active;
     // that would let its header actions and drawer handlers act off-screen.
-    readonly property var currentPage: (mainStack.depth > 0)
-                                       ? mainStack.currentItem
+    readonly property var currentPage: (mainLoader.depth > 0)
+                                       ? mainLoader.currentItem
                                        : rootPageArea.currentItem
 
     // The shared feed is also mirrored by the Saves tab, so its ListModel must
@@ -168,7 +176,7 @@ ApplicationWindow {
     // list are treated as idle so a refresh is never lost.
     // While a pushed page is on top, the cached root tabs are hidden and must
     // not rebuild their models at all; their pending reload runs after popping.
-    readonly property bool activeScrollIdle: mainStack.depth > 0
+    readonly property bool activeScrollIdle: mainLoader.depth > 0
                                              ? false
                                              : (!currentPage
                                                 || (currentPage.visible
@@ -183,7 +191,7 @@ ApplicationWindow {
     // page changes (or a pushed page is popped back to it). Otherwise the badge
     // keeps the previous tab's count until the next periodic poll.
     function refreshNotificationBellForActivePage() {
-        if (!AppSettings.isLoggedIn() || mainStack.depth > 0)
+        if (!AppSettings.isLoggedIn() || mainLoader.depth > 0)
             return;
 
         var source = rootPageArea.currentSource;
@@ -216,14 +224,14 @@ ApplicationWindow {
         // application to the background (moveTaskToBack) instead of force-quitting.
         sequences: ["Back"]
         context: Qt.ApplicationShortcut
-        enabled: mainStack.depth > 0 || !root.isRootLandingPage(rootPageArea.currentSource)
+        enabled: mainLoader.depth > 0 || !root.isRootLandingPage(rootPageArea.currentSource)
         onActivated: {
-            if (mainStack.depth > 1) {
+            if (mainLoader.depth > 1) {
                 NavUtils.pop();
                 return;
             }
-            if (mainStack.depth === 1) {
-                mainStack.stackView.clear();
+            if (mainLoader.depth === 1) {
+                root.clearMainStack();
                 return;
             }
             // Not on a root landing page: return to the session landing tab.
@@ -239,12 +247,12 @@ ApplicationWindow {
         sequences: ["Esc"]
         context: Qt.ApplicationShortcut
         onActivated: {
-            if (mainStack.depth > 1) {
+            if (mainLoader.depth > 1) {
                 NavUtils.pop();
                 return;
             }
-            if (mainStack.depth === 1) {
-                mainStack.stackView.clear();
+            if (mainLoader.depth === 1) {
+                root.clearMainStack();
                 return;
             }
             if (!root.isRootLandingPage(rootPageArea.currentSource)) {
@@ -279,9 +287,9 @@ ApplicationWindow {
     }
 
     Connections {
-        target: mainStack.stackView
+        target: mainLoader.stackView
         function onDepthChanged() {
-            if (mainStack.depth === 0)
+            if (mainLoader.depth === 0)
                 root.scheduleNotificationBellRefresh()
         }
     }
@@ -382,14 +390,14 @@ ApplicationWindow {
                             // which do not call show() and so cannot be handled
                             // by assigning a one-off value here.
                             page.enabled = Qt.binding(function() {
-                                return page.visible && mainStack.depth === 0;
+                                return page.visible && mainLoader.depth === 0;
                             });
                         }
 
                         function show(source) {
                             var key = Qt.resolvedUrl(source).toString();
-                            if (mainStack.depth > 0)
-                                mainStack.stackView.clear();
+                            if (mainLoader.depth > 0)
+                                root.clearMainStack();
 
                             var page = _pages[key];
                             if (!page) {
@@ -437,10 +445,25 @@ ApplicationWindow {
                             currentSource = "";
                         }
                     }
-                    MainStackview {
-                        id: mainStack
+                    // The stack is loaded through mainLoader so scenarios that
+                    // need to swap or recreate the stack can do so without
+                    // changing routing. Forward depth/currentItem/stackView
+                    // so all Main.qml code and NavUtils keep working unchanged.
+                    Loader {
+                        id: mainLoader
+                        objectName: "mainLoader"
                         anchors.fill: parent
+                        source: "./ui/app/MainStackview.qml"
+                        // Default Loader behaviour is synchronous, so item and
+                        // NavUtils are ready before Main.qml's onCompleted.
                         visible: depth > 0
+
+                        property int depth: item ? item.depth : 0
+                        property var currentItem: item ? item.currentItem : null
+                        property var stackView: item ? item.stackView : null
+
+                        // Re-register NavUtils whenever the loaded stack changes.
+                        onLoaded: NavUtils.init(item.stackView, root)
                     }
                 }
             }
@@ -473,7 +496,7 @@ ApplicationWindow {
                 isSearchBar: Boolean(currentPage && currentPage.isSearchBar)
                 titleFontSize: (currentPage && typeof currentPage.titleFontSize !== "undefined") ? currentPage.titleFontSize : 15
                 showBottomBorder: (currentPage && typeof currentPage.showBottomBorder !== "undefined") ? currentPage.showBottomBorder : true
-                showBackButton: mainStack.depth > 0 || Boolean(currentPage && currentPage.showBack)
+                showBackButton: mainLoader.depth > 0 || Boolean(currentPage && currentPage.showBack)
                 leftAction: (isAdminDashboard || agentMenuActive) ? hamburgerMenuComponent : (currentPage && currentPage.leftComponentAction ? currentPage.leftComponentAction : null)
                 rightAction: currentPage && currentPage.rightComponentAction ? currentPage.rightComponentAction : null
 
@@ -482,7 +505,7 @@ ApplicationWindow {
                         currentPage.goBack();
                         return;
                     }
-                    if (mainStack.depth > 0) {
+                    if (mainLoader.depth > 0) {
                         NavUtils.pop();
                     }
                 }
@@ -518,7 +541,7 @@ ApplicationWindow {
         Connections {
             target: AuthController
             function onUserLoggedOut() {
-                mainStack.stackView.clear();
+                root.clearMainStack();
                 rootPageArea.clearCache();
                 root.showRootScreen("./ui/features/auth/pages/CreateAccountPage.qml");
                 bottomNavBar.currentIndex = 4;
@@ -545,7 +568,7 @@ ApplicationWindow {
         Connections {
             // Ignore dashboard signals while a pushed page is active; the
             // cached dashboard stays alive as an underlay but is not interactive.
-            target: (mainStack.depth === 0 && rootPageArea.currentItem
+            target: (mainLoader.depth === 0 && rootPageArea.currentItem
                      && rootPageArea.currentItem.quickActionTriggered !== undefined)
                     ? rootPageArea.currentItem : null
 
@@ -557,7 +580,8 @@ ApplicationWindow {
                 else if (actionTitle === qsTr("Register agent"))
                     NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/UserManagementScreen.qml"));
                 else if (actionTitle === qsTr("Dispute resolution"))
-                    NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/DisputesScreen.qml"));
+                    NavUtils.push(Qt.resolvedUrl("./ui/features/disputes/screens/DisputesScreen.qml"),
+                                  { scope: "all" });
                 else if (actionTitle === qsTr("Payments oversight"))
                     NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/PaymentsOversightScreen.qml"));
                 else
@@ -585,7 +609,8 @@ ApplicationWindow {
                 NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/PaymentsOversightScreen.qml"));
             }
             function onDisputesRequested() {
-                NavUtils.push(Qt.resolvedUrl("./ui/features/disputes/screens/DisputesScreen.qml"));
+                NavUtils.push(Qt.resolvedUrl("./ui/features/disputes/screens/DisputesScreen.qml"),
+                              { scope: "all" });
             }
             function onNotificationsRequested() {
                 NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/SystemNotificationsScreen.qml"));
@@ -610,7 +635,8 @@ ApplicationWindow {
                 } else if (kind === "payments")
                     NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/PaymentsOversightScreen.qml"));
                 else if (kind === "disputes")
-                    NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/DisputesScreen.qml"));
+                    NavUtils.push(Qt.resolvedUrl("./ui/features/disputes/screens/DisputesScreen.qml"),
+                                  { scope: "all" });
                 else if (kind === "agents")
                     NavUtils.push(Qt.resolvedUrl("./ui/features/dashboards/admins/screens/AgentApplicationsScreen.qml"));
                 else
@@ -625,7 +651,7 @@ ApplicationWindow {
             id: bottomNavBar
             Layout.fillWidth: true
             Layout.preferredHeight: 65
-            visible: mainStack.depth === 0
+            visible: mainLoader.depth === 0
             //signals
             onHomeTapped: Qt.callLater(function() {
                 NavUtils.showRootScreen("./ui/features/home/screens/HomeScreen.qml")

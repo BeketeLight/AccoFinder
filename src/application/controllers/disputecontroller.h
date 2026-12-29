@@ -3,6 +3,7 @@
 
 #include <QList>
 #include <QObject>
+#include <QVariantList>
 
 #include "application/dto/disputedto.h"
 #include "repositories/impl/disputerepositoryimpl.h"
@@ -13,7 +14,8 @@ class DisputeController : public QObject
 public:
     explicit DisputeController(QObject *parent = nullptr);
 
-    Q_INVOKABLE void raiseDispute(const QString &bookingId, const QString &issue);
+    Q_INVOKABLE void raiseDispute(const QString &bookingId, const QString &issue,
+                                  const QVariantList &evidence = QVariantList());
     Q_INVOKABLE void respondToDispute(const QString &disputeId, const QString &type,
                                       const QString &note, double amount,
                                       const QVariantList &evidence);

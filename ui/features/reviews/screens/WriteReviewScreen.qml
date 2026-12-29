@@ -1,6 +1,7 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
+import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
+import "../../../utils/NavigationUtils.js" as NavUtils
 import "../pages"
 
 Page {
@@ -9,12 +10,17 @@ Page {
     property string propertyId: ""
     property string agentId: ""
 
+    // Track our own submit so an unrelated model reload cannot pop this screen,
+    // and so a rejected submission stays open with its error message visible.
+    property bool submitPending: false
+    property int initialReviewCount: 0
+
     header: ToolBar {
         RowLayout {
             anchors.fill: parent
             ToolButton {
                 text: "←"
-                onClicked: stackView.pop()
+                onClicked: NavUtils.pop()
             }
             Label {
                 text: qsTr("Write a review")
@@ -24,28 +30,34 @@ Page {
     }
 
     WriteReviewsPage {
+        id: writePage
         anchors.fill: parent
         submitting: ReviewViewModel.loading
 
         onSubmit: (rating, comment) => {
+            root.initialReviewCount = ReviewViewModel.model.count;
+            root.submitPending = true;
             ReviewViewModel.submitReview(root.propertyId, root.agentId, rating, comment);
         }
 
-        onCancel: stackView.pop()
+        onCancel: NavUtils.pop()
     }
 
     Connections {
         target: ReviewViewModel
-        function onErrorOccurred(msg) { /* show a toast / dialog */
+        // A successful submit adds the review to the model and then clears
+        // loading, so check the count here rather than in onCountChanged.
+        function onLoadingChanged() {
+            if (root.submitPending
+                    && !ReviewViewModel.loading
+                    && ReviewViewModel.model.count > root.initialReviewCount) {
+                root.submitPending = false;
+                NavUtils.pop();
+            }
         }
-    }
-
-    Connections {
-        target: ReviewViewModel.model
-        function onCountChanged() {
-            // when a new review lands, pop back to the list
-            if (ReviewViewModel.model.count > 0 && !ReviewViewModel.loading)
-                stackView.pop();
+        function onErrorOccurred(msg) {
+            root.submitPending = false;
+            writePage.errorText = msg;
         }
     }
 }

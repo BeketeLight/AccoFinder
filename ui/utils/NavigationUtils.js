@@ -128,8 +128,11 @@ function navigateToPayments(bookingId, amount, holdExpiresAt){
 function navigateToSettings(){
     push("../features/settings/screens/SettingsScreen.qml")
 }
-function navigateToReviews(){
-    push("../features/disputes/screens/ReviewsScreen.qml")
+function navigateToReviews(propertyId, agentId){
+    push("../features/reviews/screens/ReviewsScreen.qml", {
+        propertyId: propertyId || "",
+        agentId: agentId || ""
+    })
 }
 //========GLOBAL-AUTH=========
 function navigateToAccount(){
@@ -333,6 +336,7 @@ var Navigation = {
     navigateToBookingsDetailsClient: navigateToBookingsDetailsClient,
     navigateToDisputes: navigateToDisputes,
     navigateToRaiseDispute: navigateToRaiseDispute,
+    navigateToReviews: navigateToReviews,
    // navigateToBookingsDetails: navigateToBookingsDetails,
     navigateToBookingsDetailsOwneByAgent: navigateToBookingsDetailsOwneByAgent
 }

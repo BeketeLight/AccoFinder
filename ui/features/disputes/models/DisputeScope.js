@@ -26,9 +26,13 @@ function canManage() {
 }
 
 // "all" is never granted to a non-admin, even if a caller asks for it.
+// "auto" (the default for every entry point that does not pass a scope) means
+// role-based scope: admins get all disputes, agents/clients get their own.
 function effectiveScope(requested) {
     var s = String(requested || "auto").trim().toLowerCase()
-    return (s === "all" && isAdmin()) ? "all" : "own"
+    if (s === "own")
+        return "own"
+    return isAdmin() ? "all" : "own"
 }
 
 function normalizeStatus(value) {

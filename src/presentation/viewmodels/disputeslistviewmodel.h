@@ -19,7 +19,8 @@ public:
     DisputesListModel *disputesListModel() const { return m_disputesListModel; }
     bool isLoading() const { return m_isLoading; }
 
-    Q_INVOKABLE void raiseDispute(const QString &bookingId, const QString &issue);
+    Q_INVOKABLE void raiseDispute(const QString &bookingId, const QString &issue,
+                                  const QVariantList &evidence = QVariantList());
     Q_INVOKABLE void respondToDispute(const QString &disputeId, const QString &type,
                                       const QString &note, double amount,
                                       const QVariantList &evidence);
@@ -41,6 +42,9 @@ private slots:
 
 signals:
     void isLoadingChanged(bool isLoading);
+    // Emitted only after the API confirms the new dispute, so the raise form
+    // can pop on success instead of guessing from isLoading turning false.
+    void disputeCreated(const QString &disputeId);
     void disputeError(const QString &error);
 
 private:

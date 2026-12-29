@@ -12,7 +12,8 @@ class DisputeRepositoryImpl : public IDisputeRepository
 public:
     explicit DisputeRepositoryImpl(QObject *parent = nullptr);
 
-    void raiseDispute(const QString &bookingId, const QString &issue) override;
+    void raiseDispute(const QString &bookingId, const QString &issue,
+                      const QVariantList &evidence) override;
     void respondToDispute(const QString &disputeId, const QString &type,
                           const QString &note, double amount,
                           const QVariantList &evidence) override;

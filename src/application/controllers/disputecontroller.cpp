@@ -16,9 +16,10 @@ DisputeController::DisputeController(QObject *parent)
             this, &DisputeController::disputeError);
 }
 
-void DisputeController::raiseDispute(const QString &bookingId, const QString &issue)
+void DisputeController::raiseDispute(const QString &bookingId, const QString &issue,
+                                     const QVariantList &evidence)
 {
-    m_disputeRepository->raiseDispute(bookingId, issue);
+    m_disputeRepository->raiseDispute(bookingId, issue, evidence);
 }
 
 void DisputeController::respondToDispute(const QString &disputeId, const QString &type,

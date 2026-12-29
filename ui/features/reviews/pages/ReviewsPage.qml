@@ -38,12 +38,15 @@ Item {
 
         // Why they can't review (optional UX touch)
         Text {
-            visible: !root.canReview && root.canReviewReason === "no-booking"
+            visible: !root.canReview
+                     && (root.canReviewReason === "no-booking"
+                         || root.canReviewReason === "no_completed_booking")
             text: qsTr("Book this property to leave a review")
             color: "#888"
         }
         Text {
             visible: root.canReviewReason === "already-reviewed"
+                     || root.canReviewReason === "already_reviewed"
             text: qsTr("You've already reviewed this property")
             color: "#888"
         }

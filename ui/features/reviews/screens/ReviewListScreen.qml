@@ -1,19 +1,21 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../../utils/NavigationUtils.js" as NavUtils
 import "../pages"
 
 Page {
     id: root
 
     property string propertyId: ""
+    property string agentId: ""
 
     header: ToolBar {
         RowLayout {
             anchors.fill: parent
             ToolButton {
                 text: "←"
-                onClicked: stackView.pop()      // assumes a StackView in scope
+                onClicked: NavUtils.pop()
             }
             Label {
                 text: qsTr("Reviews")
@@ -31,17 +33,15 @@ Page {
         canReview: ReviewViewModel.canReview
         canReviewReason: ReviewViewModel.canReviewReason
 
-        onWriteRequested: stackView.push(writeScreenComponent)
-    }
-
-    Component {
-        id: writeScreenComponent
-        WriteReviewScreen {
-            // propertyId: root.propertyId
-        }
+        onWriteRequested: NavUtils.push(Qt.resolvedUrl("WriteReviewScreen.qml"), {
+            propertyId: root.propertyId,
+            agentId: root.agentId
+        })
     }
 
     Component.onCompleted: {
+        if (root.propertyId.length === 0)
+            return;
         ReviewViewModel.loadForProperty(root.propertyId);
         ReviewViewModel.loadSummary(root.propertyId);
         ReviewViewModel.checkCanReview(root.propertyId);

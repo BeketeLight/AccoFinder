@@ -31,8 +31,12 @@ Item {
             id: page
             Layout.fillWidth: true
             bookingId: root.bookingId
+            propertyImage: root.propertyImage
             propertyLocation: root.propertyLocation
             houseName: root.houseName
+            landlord: root.landlord
+            hostName: root.hostName
+            status: root.status
             bookingDate: root.bookingDate
         }
     }

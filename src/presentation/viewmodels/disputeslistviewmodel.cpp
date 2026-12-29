@@ -37,7 +37,8 @@ void DisputesListViewModel::updateLoading()
     }
 }
 
-void DisputesListViewModel::raiseDispute(const QString &bookingId, const QString &issue)
+void DisputesListViewModel::raiseDispute(const QString &bookingId, const QString &issue,
+                                         const QVariantList &evidence)
 {
     if (bookingId.isEmpty() || issue.trimmed().isEmpty()) {
         emit disputeError(QStringLiteral("Booking and issue are required"));
@@ -46,7 +47,7 @@ void DisputesListViewModel::raiseDispute(const QString &bookingId, const QString
 
     ++m_actionPending;
     updateLoading();
-    m_disputeController->raiseDispute(bookingId, issue.trimmed());
+    m_disputeController->raiseDispute(bookingId, issue.trimmed(), evidence);
 }
 
 void DisputesListViewModel::respondToDispute(const QString &disputeId, const QString &type,
@@ -102,6 +103,7 @@ void DisputesListViewModel::onDisputeRaised(const DisputeDto &dispute)
         --m_actionPending;
     updateLoading();
     m_disputesListModel->addDispute(dispute);
+    emit disputeCreated(dispute.m_id);
 }
 
 void DisputesListViewModel::onDisputeResponded(const DisputeDto &dispute)
