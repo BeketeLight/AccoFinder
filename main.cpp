@@ -185,7 +185,7 @@ int main(int argc, char *argv[])
     SocketIOClient socketIOClient;
     PropertyListModel propertyListModel;
     FcmService fcmService;
-    GithubReleaseClient githubReleaseClient;
+    GithubReleaseClient githubReleaseClient(&appSettings);
 
     // ContextProperty
     engine.rootContext()->setContextProperty("AppSettings", &appSettings);

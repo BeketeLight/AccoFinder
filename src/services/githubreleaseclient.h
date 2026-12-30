@@ -3,8 +3,8 @@
 
 #include <QObject>
 #include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QJsonObject>
+
+class AppSettings;
 
 // Minimal GitHub Releases reader for the AccoFinder client.
 //
@@ -17,14 +17,19 @@ class GithubReleaseClient : public QObject
 {
     Q_OBJECT
 public:
-    explicit GithubReleaseClient(QObject *parent = nullptr);
+    explicit GithubReleaseClient(AppSettings *settings = nullptr, QObject *parent = nullptr);
     ~GithubReleaseClient() override;
 
     Q_INVOKABLE void checkForUpdate();
 
+    // Numeric dotted-version comparison, ignoring a leading "v" (e.g.
+    // "v1.0.1" > "1.0.0"). Pre-releases of the same version are not newer.
+    static bool isNewerVersion(const QString &candidate, const QString &current);
+
 signals:
-    // Emitted when a newer release is found: `version` is the tag of the latest
-    // release (e.g. "v1.0.0") and `downloadUrl` a downloadable APK asset.
+    // Emitted only when a strictly newer release is found and the user has
+    // not already dismissed it: `version` is the tag (e.g. "v1.0.1") and
+    // `downloadUrl` a downloadable APK asset.
     void updateAvailable(const QString &version, const QString &downloadUrl);
 
     // Emitted when the check could not be completed (offline, rate limited,
@@ -32,10 +37,8 @@ signals:
     void checkFailed(const QString &error);
 
 private:
-    void performCheck();
-    void handleReply(QNetworkReply *reply);
-
     QNetworkAccessManager m_network;
+    AppSettings *m_settings = nullptr;
 };
 
 #endif // GITHUBRELEASECLIENT_H

@@ -364,18 +364,19 @@ QString AppSettings::theme() const
     return m_settings.value("app/theme", "System").toString();
 }
 
+#ifndef ACCOFINDER_VERSION
+#define ACCOFINDER_VERSION "0.0.0"
+#endif
+
 void AppSettings::setCurrentVersion(const QString &value)
 {
-    if (m_currentVersion == value)
-        return;
-    m_currentVersion = value;
-    m_settings.setValue("app/version", value.isEmpty() ? QStringLiteral("1.0.0") : value);
+    Q_UNUSED(value);
+    // The installed version is fixed by the build metadata (ACCOFINDER_VERSION).
+    // Ignore any stale "app/version" value left behind by an older build.
 }
 QString AppSettings::currentVersion() const
 {
-    if (m_currentVersion.isEmpty())
-        return m_settings.value("app/version", QStringLiteral("1.0.0")).toString();
-    return m_currentVersion;
+    return QStringLiteral(ACCOFINDER_VERSION);
 }
 
 void AppSettings::setLastCheckedVersion(const QString &value)

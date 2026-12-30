@@ -309,19 +309,14 @@ ApplicationWindow {
     }
 
     // Release update flow: react to the GitHub latest-release check performed
-    // at startup. When the latest release is newer than the installed version,
-    // surface it through the update prompt dialog.
+    // at startup. GithubReleaseClient only emits when the latest release is
+    // strictly newer than the installed build and has not been dismissed.
     Connections {
         target: GithubReleaseClient
         function onUpdateAvailable(latestVersion, downloadUrl) {
-            var latest = String(latestVersion || "").replace(/^v/, "")
-            var current = String(AppSettings.currentVersion() || "").replace(/^v/, "")
-            if (latest.length > 0 && latest !== current) {
-                root.updateVersion = String(latestVersion || "")
-                root.updateDownloadUrl = downloadUrl || ""
-                root.updatePromptVisible = true
-                AppSettings.setLastCheckedVersion(String(latestVersion || ""))
-            }
+            root.updateVersion = String(latestVersion || "")
+            root.updateDownloadUrl = downloadUrl || ""
+            root.updatePromptVisible = true
         }
         function onCheckFailed(error) {
             console.log("Update check failed:", error)

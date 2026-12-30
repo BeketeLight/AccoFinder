@@ -1,18 +1,67 @@
 #include "githubreleaseclient.h"
+#include "core/utils/appsettings.h"
 #include <QNetworkRequest>
+#include <QNetworkReply>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QDebug>
 
-GithubReleaseClient::GithubReleaseClient(QObject *parent)
-    : QObject(parent)
+namespace {
+
+QString normalizeVersion(const QString &value)
+{
+    QString result = value.trimmed();
+    if (result.startsWith(QLatin1Char('v')) || result.startsWith(QLatin1Char('V')))
+        result.remove(0, 1);
+    return result;
+}
+
+int leadingNumber(const QString &segment)
+{
+    int number = 0;
+    for (const QChar &ch : segment) {
+        if (!ch.isDigit())
+            break;
+        number = number * 10 + ch.digitValue();
+    }
+    return number;
+}
+
+} // namespace
+
+GithubReleaseClient::GithubReleaseClient(AppSettings *settings, QObject *parent)
+    : QObject(parent), m_settings(settings)
 {
 }
 
 GithubReleaseClient::~GithubReleaseClient()
 {
+}
+
+bool GithubReleaseClient::isNewerVersion(const QString &candidate, const QString &current)
+{
+    const QString latest = normalizeVersion(candidate);
+    const QString installed = normalizeVersion(current);
+    if (latest.isEmpty() || installed.isEmpty())
+        return false;
+
+    const QStringList latestParts = latest.split(QLatin1Char('.'));
+    const QStringList installedParts = installed.split(QLatin1Char('.'));
+    const int count = qMax(latestParts.size(), installedParts.size());
+    for (int i = 0; i < count; ++i) {
+        const int latestNumber = leadingNumber(latestParts.value(i));
+        const int installedNumber = leadingNumber(installedParts.value(i));
+        if (latestNumber != installedNumber)
+            return latestNumber > installedNumber;
+    }
+
+    // Same numeric version: a pre-release (e.g. 1.0.1-beta) is not newer than
+    // a stable build, while a stable build is newer than a pre-release.
+    const bool latestIsPre = latest.contains(QLatin1Char('-'));
+    const bool installedIsPre = installed.contains(QLatin1Char('-'));
+    return installedIsPre && !latestIsPre;
 }
 
 void GithubReleaseClient::checkForUpdate()
@@ -60,6 +109,18 @@ void GithubReleaseClient::checkForUpdate()
         if (updateVersion.isEmpty())
         {
             emit checkFailed(QStringLiteral("Could not read the latest release from GitHub"));
+        }
+        else if (m_settings && !isNewerVersion(updateVersion, m_settings->currentVersion()))
+        {
+            // Installed build is already at or above the latest published release.
+            qDebug() << "AccoFinder is up to date:" << m_settings->currentVersion()
+                     << "(latest:" << updateVersion << ")";
+        }
+        else if (m_settings &&
+                 !normalizeVersion(m_settings->lastCheckedVersion()).isEmpty() &&
+                 normalizeVersion(m_settings->lastCheckedVersion()) == normalizeVersion(updateVersion))
+        {
+            // The user already chose "Later" for this exact release.
         }
         else
         {

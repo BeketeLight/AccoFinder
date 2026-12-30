@@ -318,7 +318,6 @@ private:
 
     QSettings m_settings;
     QString m_capturedPhotoPath;
-    QString m_currentVersion;
     QString m_lastCheckedVersion;
 };
 

@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(AccoFinder VERSION 0.1 LANGUAGES CXX)
+# Single source of truth for the app version (in-app About/update check and
+# Android versionName/versionCode).
+set(APP_VERSION "1.0.1")
+project(AccoFinder VERSION ${APP_VERSION} LANGUAGES CXX)
+math(EXPR APP_VERSION_CODE
+     "${PROJECT_VERSION_MAJOR} * 10000 + ${PROJECT_VERSION_MINOR} * 100 + ${PROJECT_VERSION_PATCH}")
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -399,6 +404,10 @@ target_include_directories(AccoFinderLogic
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+target_compile_definitions(AccoFinderLogic
+    PUBLIC ACCOFINDER_VERSION="${APP_VERSION}"
+)
+
 target_link_libraries(AccoFinderLogic
     PUBLIC Qt6::Core Qt6::Network Qt6::Gui Qt6::Quick Qt6::WebSockets Qt6::Multimedia
 )
@@ -508,11 +517,13 @@ endif()
 # configures on any machine.
 set_target_properties(appAccoFinder PROPERTIES
     #    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appAccoFinder
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE_BUNDLE_VERSION ${APP_VERSION}
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${APP_VERSION}
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
     QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
+    QT_ANDROID_VERSION_NAME "${APP_VERSION}"
+    QT_ANDROID_VERSION_CODE "${APP_VERSION_CODE}"
 )
 
 target_link_libraries(appAccoFinder
