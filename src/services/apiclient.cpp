@@ -11,6 +11,37 @@
 #include <QFileInfo>
 #include <QDateTime>
 
+namespace {
+
+// Transport-level failures where no HTTP response was received. These are
+// shown to the user as a single friendly "can't connect" notice instead of
+// technical timeout/SSL/DNS errors.
+bool isConnectionFailure(QNetworkReply::NetworkError error)
+{
+    switch (error) {
+    case QNetworkReply::ConnectionRefusedError:
+    case QNetworkReply::RemoteHostClosedError:
+    case QNetworkReply::HostNotFoundError:
+    case QNetworkReply::TimeoutError:
+    case QNetworkReply::SslHandshakeFailedError:
+    case QNetworkReply::TemporaryNetworkFailureError:
+    case QNetworkReply::NetworkSessionFailedError:
+    case QNetworkReply::BackgroundRequestNotAllowedError:
+    case QNetworkReply::ProxyConnectionRefusedError:
+    case QNetworkReply::ProxyConnectionClosedError:
+    case QNetworkReply::ProxyNotFoundError:
+    case QNetworkReply::ProxyTimeoutError:
+    case QNetworkReply::ProxyAuthenticationRequiredError:
+    case QNetworkReply::UnknownNetworkError:
+    case QNetworkReply::UnknownProxyError:
+        return true;
+    default:
+        return false;
+    }
+}
+
+}
+
 APIClient::APIClient(QObject *parent)
     : QObject(parent),
     m_networkManager(new QNetworkAccessManager(this))
@@ -144,6 +175,9 @@ void APIClient::postMultipart(
     QNetworkRequest request(url);
     request.setAttribute(QNetworkRequest::HttpPipeliningAllowedAttribute, false);
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+    // Give uploads a generous window, but never hang forever (a stalled
+    // request would also block retries because callers dedupe in-flight URLs).
+    request.setTransferTimeout(120000);
     setupHeadersAllowMultipart(request);
 
     QUrl fileUrl(filePath);
@@ -217,6 +251,11 @@ void APIClient::sendRequest(
     // Force HTTP/1.1 instead of HTTP/2 (Qt 6 compatible)
     request.setAttribute(QNetworkRequest::HttpPipeliningAllowedAttribute, false);
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+
+    // Avoid hanging forever on a stalled connection / broken backend. Without a
+    // timeout the finished signal never fires, so callbacks never run and
+    // in-flight request dedupe blocks every retry for the same URL.
+    request.setTransferTimeout(20000);
 
     setupHeaders(request, skipAuth);
 
@@ -373,7 +412,9 @@ void APIClient::onReplyFinished(
     // AuthenticationRequiredError and errorString() becomes
     // "Host requires authentication", but the backend still sends JSON:
     // {"success": false, "message": "Invalid email or password."}
-    const QByteArray data = reply->readAll();
+    // A timed-out/aborted reply may already be closed; readAll() on it would
+    // emit a QIODevice warning before we even reach the error handling.
+    const QByteArray data = reply->isOpen() ? reply->readAll() : QByteArray();
 
     qDebug() << "API response" << pending.endpoint << statusCode
              << "bytes" << data.size();
@@ -397,6 +438,8 @@ void APIClient::onReplyFinished(
             : reply->errorString();
 
         qWarning() << "API error" << pending.endpoint << statusCode << message;
+        if (isConnectionFailure(reply->error()))
+            emit connectionProblem();
         emit networkError(message);
 
         // A failed login/register also returns 401. That is not a

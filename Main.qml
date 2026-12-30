@@ -10,6 +10,7 @@ import "./ui/features/home/models"
 import "./ui/utils/NavigationUtils.js" as NavUtils
 import "./ui/utils/Utils.js" as Utils
 import "./ui/components/indicators"
+import "./ui/components/dialogs"
 
 ApplicationWindow {
     id: root
@@ -324,6 +325,31 @@ ApplicationWindow {
         }
         function onCheckFailed(error) {
             console.log("Update check failed:", error)
+        }
+    }
+
+    // Global connection notice: APIClient emits connectionProblem() when a
+    // request cannot reach the server (transfer timeout, DNS/TLS/refused).
+    // Several requests can fail at once (home feed, notifications, ...), so
+    // coalesce the burst into a single bottom drawer.
+    property bool connectionNoticeOpen: false
+
+    Timer {
+        id: connectionNoticeTimer
+        interval: 300
+        repeat: false
+        onTriggered: {
+            if (!root.connectionNoticeOpen) {
+                root.connectionNoticeOpen = true
+                connectionNoticeDrawer.open()
+            }
+        }
+    }
+
+    Connections {
+        target: ApiClient
+        function onConnectionProblem() {
+            connectionNoticeTimer.restart()
         }
     }
 
@@ -771,5 +797,10 @@ ApplicationWindow {
                 onClicked: Qt.openUrlExternally(root.updateDownloadUrl)
             }
         }
+    }
+
+    AppConnectionNoticeDrawer {
+        id: connectionNoticeDrawer
+        onClosed: root.connectionNoticeOpen = false
     }
 }

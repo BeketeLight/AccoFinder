@@ -21,6 +21,7 @@ void GithubReleaseClient::checkForUpdate()
     request.setUrl(QUrl(QStringLiteral("https://api.github.com/repos/BeketeLight/AccoFinder/releases/latest")));
     request.setAttribute(QNetworkRequest::HttpPipeliningAllowedAttribute, false);
     request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+    request.setTransferTimeout(15000);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("AccoFinder"));
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/vnd.github+json"));
 

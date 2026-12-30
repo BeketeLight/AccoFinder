@@ -75,6 +75,9 @@ signals:
 
     void networkError(const QString& message);
     void authenticationRequired();
+    // Emitted when a request cannot reach the server at all (transfer
+    // timeout, DNS/TLS/connection failure). QML shows one friendly notice.
+    void connectionProblem();
 
 private slots:
 

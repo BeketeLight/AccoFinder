@@ -34,6 +34,7 @@ qt_add_qml_module(appAccoFinder
         ui/components/dialogs/AppConfirmationDialog.qml
         ui/components/dialogs/AppImageLightbox.qml
         ui/components/dialogs/AppUpdateDialog.qml
+        ui/components/dialogs/AppConnectionNoticeDrawer.qml
         ui/components/pages/CameraCapturePage.qml
         ui/components/buttons/AppIconButton.qml
         ui/components/buttons/AppPrimaryButton.qml

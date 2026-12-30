@@ -219,6 +219,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("PropertyListModel", &propertyListModel);
     engine.rootContext()->setContextProperty("FcmService", &fcmService);
     engine.rootContext()->setContextProperty("GithubReleaseClient", &githubReleaseClient);
+    // Global connection-problem signal for QML (timeouts, DNS/TLS/refused).
+    engine.rootContext()->setContextProperty("ApiClient", &APIClient::instance());
     // Realtime notifications: start the Socket.IO stream once signed in, stop it
     // on logout, and refresh the notification model immediately when a
     // "notification" event arrives (instead of waiting for the 30s poll).
